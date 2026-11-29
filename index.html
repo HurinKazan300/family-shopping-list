@@ -60,15 +60,18 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 14px 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+/* 上に残るのは「タブ＋ボタン」の1段とタグの1段だけ（案A） */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 8px 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 /* 横にスクロールするタグの列などが、画面の幅を押し広げないようにする */
-.top > *, .list > *, #toolbar { min-width: 0; }
-.brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand .ttl { min-width: 0; display: grid; }
-.brand h1 { margin: 0; font-family: var(--f-display); font-weight: 500; font-size: clamp(1.15rem, 5.4vw, 1.45rem); letter-spacing: .02em; line-height: 1.25; }
-.brand .side { flex: none; display: flex; align-items: center; gap: 6px; }
-.brand .sum { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
-.iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+.top > *, .list > *, .subbar > * { min-width: 0; }
+.brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand h1 { flex: 1; min-width: 0; margin: 0; font-family: var(--f-display); font-weight: 500; font-size: clamp(1.15rem, 5.4vw, 1.45rem); letter-spacing: .02em; line-height: 1.25; padding-block: 6px; }
+.brand .side { flex: none; display: flex; align-items: center; gap: 5px; }
+.subbar { display: grid; gap: 6px; padding-top: 4px; }
+.infoline { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; }
+.sum { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.dock.reordering .inner { grid-template-columns: 1fr; }
+.iconbtn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
 .iconbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .search { position: relative; }
 .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; }
@@ -78,7 +81,7 @@ button { cursor: pointer; }
 
 .tagbar { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .tagbar::-webkit-scrollbar { display: none; }
-.chip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .88rem; white-space: nowrap; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .88rem; white-space: nowrap; }
 .chip .n { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .8rem; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .chip[aria-pressed="true"] .n { color: inherit; opacity: .8; }
@@ -100,7 +103,7 @@ button { cursor: pointer; }
 .mover button:disabled { opacity: .3; }
 .mover svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .row .name.static { padding: 12px 0; }
-.listtools { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.listtools { display: flex; justify-content: flex-end; gap: 8px; margin-left: auto; }
 .minibtn { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .82rem; }
 .minibtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .rows { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
@@ -219,8 +222,8 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
 
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 30; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: .9rem; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 14px; }
 /* 在庫／買い出しのタブ */
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
-.tabs button { height: 40px; border: 0; border-radius: 10px; background: none; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); }
+.tabs { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; }
+.tabs button { height: 34px; white-space: nowrap; padding: 0 4px; border: 0; border-radius: 10px; background: none; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); }
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .tbadge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--danger); color: #fff; font-size: .78rem; line-height: 22px; font-variant-numeric: tabular-nums; }
 .row .cart { flex: none; width: 38px; height: 42px; border: 0; border-radius: 10px; background: none; color: var(--muted); display: grid; place-items: center; }
@@ -254,11 +257,15 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="ttl">
-        <h1>わが家の買い物メモ</h1>
-        <span class="sum" id="sum"></span>
+      <h1 id="appTitle">わが家の買い物メモ</h1>
+      <div class="tabs" id="tabs" role="tablist" aria-label="表示するリスト" hidden>
+        <button type="button" role="tab" data-mode="stock" aria-selected="true">在庫</button>
+        <button type="button" role="tab" data-mode="shop" aria-selected="false">買い出し<span class="tbadge" id="shopBadge" hidden></span></button>
       </div>
       <div class="side">
+        <button class="iconbtn" id="searchBtn" type="button" aria-label="リストを検索" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
         <button class="iconbtn" id="histBtn" type="button" aria-label="買い物の履歴" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
         </button>
@@ -267,23 +274,23 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
         </button>
       </div>
     </div>
-    <div class="tabs" id="tabs" role="tablist" aria-label="表示するリスト" hidden>
-      <button type="button" role="tab" data-mode="stock" aria-selected="true">在庫</button>
-      <button type="button" role="tab" data-mode="shop" aria-selected="false">買い出し<span class="tbadge" id="shopBadge" hidden></span></button>
-    </div>
-    <div id="toolbar" hidden>
-      <label class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="リストを検索（例: とまと）" autocomplete="off" aria-label="リストを検索">
-        <button class="clear" id="qclear" type="button" aria-label="検索をクリア" hidden>×</button>
-      </label>
-      <nav class="tagbar" id="tagbar" aria-label="タグで絞り込み" style="margin-top:10px"></nav>
+    <nav class="tagbar" id="tagbar" aria-label="タグで絞り込み" hidden></nav>
+  </header>
+  <!-- 検索・合計・すべてしまう・並べ替えは、スクロールすると上に隠れる -->
+  <div class="subbar" id="toolbar" hidden>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="リストを検索（例: とまと）" autocomplete="off" aria-label="リストを検索">
+      <button class="clear" id="qclear" type="button" aria-label="検索をクリア" hidden>×</button>
+    </label>
+    <div class="infoline">
+      <span class="sum" id="sum"></span>
       <div class="listtools">
         <button class="minibtn" id="foldAll" type="button">すべてしまう</button>
         <button class="minibtn" id="reorderBtn" type="button" aria-pressed="false">並べ替え</button>
       </div>
     </div>
-  </header>
+  </div>
   <p class="notice" id="notice" hidden></p>
   <main class="list" id="list">
     <div class="empty"><strong>読み込んでいます</strong>少しお待ちください。</div>
@@ -295,6 +302,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
     <button class="btn" id="addBtn" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="addLabel">手で追加</span>
     </button>
+    <button class="btn primary" id="reorderDone" type="button" hidden>並べ替えを終える</button>
     <button class="btn primary" id="receiptBtn" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>レシートで追加
     </button>
@@ -530,7 +538,7 @@ function render() {
   $("addLabel").textContent = shop ? "品物を足す" : "手で追加";
   $("q").placeholder = shop ? "買い出しリストを検索" : "リストを検索（例: とまと）";
   $("reorderBtn").hidden = shop;
-  $("sum").textContent = !loaded ? "" : shop ? `買い出し 残り${openN}品` : `${items.length}項目 ・ ${items.reduce((s, i) => s + qtyOf(i), 0)}個`;
+  $("sum").textContent = !loaded || shop ? "" :`${items.length}項目 ・ ${items.reduce((s, i) => s + qtyOf(i), 0)}個`;
   $("tagbar").innerHTML =
     `<button class="chip" type="button" data-tag="all" aria-pressed="${filterTag === "all"}">すべて <span class="n">${src.length}</span></button>` +
     tags.filter((t) => counts[t]).map((t) =>
@@ -861,8 +869,16 @@ $("reorderBtn").addEventListener("click", () => {
   if (reorderMode) { filterTag = "all"; query = ""; $("q").value = ""; $("qclear").hidden = true; }
   $("reorderBtn").textContent = reorderMode ? "完了" : "並べ替え";
   $("reorderBtn").setAttribute("aria-pressed", String(reorderMode));
-  $("dock").hidden = reorderMode;
+  // 並べ替えボタンはスクロールで隠れるので、下に「並べ替えを終える」を出しておく
+  $("dock").classList.toggle("reordering", reorderMode);
+  $("addBtn").hidden = reorderMode; $("receiptBtn").hidden = reorderMode; $("reorderDone").hidden = !reorderMode;
   render();
+});
+$("reorderDone").addEventListener("click", () => { if (reorderMode) $("reorderBtn").click(); });
+// 虫めがねのボタン: いちばん上にもどって検索欄に入力する
+$("searchBtn").addEventListener("click", () => {
+  $("q").focus({ preventScroll: true });
+  scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 $("tagbar").addEventListener("click", (e) => {
   const c = e.target.closest(".chip");
@@ -1655,7 +1671,7 @@ function openHousehold(id, isNew) {
   hhDoc = doc(fs, "households", id);
   itemsCol = collection(hhDoc, "items");
   shopCol = collection(hhDoc, "shopping");
-  $("tabs").hidden = false;
+  $("tabs").hidden = false; $("appTitle").hidden = true; $("tagbar").hidden = false; $("searchBtn").hidden = false;
   $("toolbar").hidden = false; $("dock").hidden = false; $("setBtn").hidden = false; $("histBtn").hidden = false;
   $("list").innerHTML = `<div class="empty"><strong>リストを読み込んでいます</strong>家族で共有しているリストに接続しています。</div>`;
   if (isNew) setDoc(hhDoc, { createdAt: serverTimestamp() }, { merge: true }).catch(() => {});
