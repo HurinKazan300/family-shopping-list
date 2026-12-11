@@ -19,6 +19,16 @@ service cloud.firestore {
       match /shopping/{shopId} {
         allow read, write: if request.auth != null && hid.size() >= 20;
       }
+
+      // 2つ目からのリスト（名前・順番・削除の印・タグの順番）。最初のリストの名前などは lists/main に入る
+      match /lists/{listId} {
+        allow read, write: if request.auth != null && hid.size() >= 20;
+
+        // リストごとの在庫（items）・買い物の履歴（purchases）・買い出しリスト（shopping）
+        match /{sub}/{docId} {
+          allow read, write: if request.auth != null && hid.size() >= 20 && sub in ['items', 'purchases', 'shopping'];
+        }
+      }
     }
   }
 }

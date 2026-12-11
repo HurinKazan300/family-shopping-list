@@ -123,6 +123,63 @@ button { cursor: pointer; }
 .qty { min-width: 2.4em; text-align: center; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
 
+/* ---- 複数のリスト: 左上のボタンと、左から出るリスト一覧 ---- */
+.iconbtn.lists { position: relative; flex: none; border-color: var(--accent); color: var(--accent); }
+.iconbtn .pip { position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); border: 2px solid var(--bg); }
+.curname { display: flex; align-items: center; gap: 6px; max-width: 100%; border: 0; background: none; padding: 2px 0; text-align: left; font-family: var(--f-display); font-weight: 500; font-size: 1.2rem; line-height: 1.3; }
+.curname span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.curname svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.drawerback { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / .38); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.drawerback.open { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; bottom: 0; left: 0; z-index: 21; width: min(86vw, 360px); background: var(--surface); box-shadow: 4px 0 24px rgb(0 0 0 / .18);
+  display: flex; flex-direction: column; transform: translateX(-105%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s;
+  padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); }
+.drawer.open { transform: none; visibility: visible; transition: transform .22s ease; }
+@media (prefers-reduced-motion: reduce) { .drawer, .drawer.open, .drawerback { transition: none; } }
+.dhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 14px 10px 18px; border-bottom: 1px solid var(--line); }
+.dhead h2 { margin: 0; font-family: var(--f-display); font-weight: 500; font-size: 1.2rem; }
+.dbody { flex: 1; overflow-y: auto; padding: 8px 10px; }
+.litem { display: flex; align-items: center; border-radius: 12px; }
+.litem + .litem { margin-top: 2px; }
+.lpick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 6px 10px; border: 0; border-radius: 12px; background: none; text-align: left; }
+.litem.cur .lpick { background: var(--accent-soft); }
+.lpick .ic { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--bg); color: var(--accent); }
+.litem.cur .lpick .ic { background: var(--accent); color: var(--accent-ink); }
+.lpick .ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lpick .tx { flex: 1; min-width: 0; }
+.lpick strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpick small { color: var(--muted); font-size: .78rem; }
+.lpick .tbadge { flex: none; }
+.lact { display: flex; gap: 4px; }
+.lact button { height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: .82rem; white-space: nowrap; }
+.lact .ldel { color: var(--danger); }
+.lact .ldel.armed { background: var(--danger); border-color: var(--danger); color: var(--surface); }
+.lact .mv { width: 38px; padding: 0; display: grid; place-items: center; }
+.lact .mv svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lact .mv:disabled { opacity: .3; }
+/* 編集中は、ボタンを名前の下の段に並べる（名前がつぶれないように） */
+.litem.editing { flex-wrap: wrap; border: 1px solid var(--line); padding-bottom: 8px; }
+.litem.editing + .litem.editing { margin-top: 6px; }
+.litem.editing .lpick { cursor: default; background: none; }
+.litem.editing .lact { width: 100%; justify-content: flex-end; padding: 0 8px; }
+.renamebox, .addbox { flex: 1; display: flex; gap: 6px; }
+.renamebox { padding: 6px 0; }
+.renamebox input, .addbox input { flex: 1; min-width: 0; height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--bg); }
+.renamebox button, .addbox button { height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.dfoot { padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.addlist { min-height: 50px; border-radius: 14px; border: 1.5px dashed var(--accent); background: none; color: var(--accent); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.addlist svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.dfoot .hint { margin: 0; color: var(--muted); font-size: .78rem; }
+/* 幅の狭いスマホでは、上の段のボタンを少し小さくして「在庫」「買い出し」のタブの幅を確保する */
+@media (max-width: 380px) {
+  .brand { gap: 6px; }
+  .brand .side { gap: 3px; }
+  .brand .iconbtn { width: 34px; height: 34px; }
+  .brand .iconbtn svg { width: 18px; height: 18px; }
+  .tabs button { gap: 4px; font-size: .94rem; }
+  .tabs .tbadge { min-width: 20px; height: 20px; line-height: 20px; padding: 0 5px; }
+}
+
 .empty { text-align: center; padding: 48px 16px; color: var(--muted); }
 .empty strong { display: block; color: var(--ink); font-family: var(--f-display); font-weight: 500; font-size: 1.15rem; margin-bottom: 6px; }
 .welcome { display: grid; gap: 14px; padding: 40px 4px; text-align: center; }
@@ -220,7 +277,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
 
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 30; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: .9rem; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 14px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 30; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: .9rem; width: max-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 14px; }
 /* 在庫／買い出しのタブ */
 .tabs { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; }
 .tabs button { height: 34px; white-space: nowrap; padding: 0 4px; border: 0; border-radius: 10px; background: none; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); }
@@ -257,6 +314,10 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
 <div class="wrap">
   <header class="top">
     <div class="brand">
+      <button class="iconbtn lists" id="listsBtn" type="button" aria-label="リストの一覧を開く" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+        <span class="pip" id="listsPip" hidden></span>
+      </button>
       <h1 id="appTitle">わが家の買い物メモ</h1>
       <div class="tabs" id="tabs" role="tablist" aria-label="表示するリスト" hidden>
         <button type="button" role="tab" data-mode="stock" aria-selected="true">在庫</button>
@@ -278,6 +339,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
   </header>
   <!-- 検索・合計・すべてしまう・並べ替えは、スクロールすると上に隠れる -->
   <div class="subbar" id="toolbar" hidden>
+    <button class="curname" id="curName" type="button"></button>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="リストを検索（例: とまと）" autocomplete="off" aria-label="リストを検索">
@@ -445,6 +507,26 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
   </form>
 </div>
 
+<!-- リストの一覧（左上のボタンで開く） -->
+<div class="drawerback" id="drawerBack"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="dhead">
+    <h2 id="drawerTitle">リストの一覧</h2>
+    <button class="minibtn" id="listEditBtn" type="button" aria-pressed="false">編集</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+  <div class="dfoot">
+    <button class="addlist" id="addListBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新しいリストを追加
+    </button>
+    <form class="addbox" id="addListBox" hidden>
+      <input id="addListName" type="text" maxlength="20" placeholder="例: ドラッグストア" autocomplete="off" aria-label="新しいリストの名前">
+      <button type="submit">作る</button>
+    </form>
+    <p class="hint">リストは家族みんなで共有されます（招待リンクは今までと同じ1つだけ）。</p>
+  </div>
+</aside>
+
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
@@ -452,7 +534,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, increment, arrayUnion, serverTimestamp, writeBatch,
+  collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, increment, arrayUnion, serverTimestamp, writeBatch, getCountFromServer,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { FIREBASE_CONFIG, GEMINI_MODEL } from "./config.js";
 
@@ -480,6 +562,11 @@ let filterTag = "all";
 let query = "";
 let household = null;   // { id, geminiKey }
 let fs = null, itemsCol = null, hhDoc = null, shopCol = null;
+// 複数のリスト。最初のリスト（main）の中身は今までどおり households/{hid} の直下（items・shopping・purchases）に置き、
+// 2つ目からは households/{hid}/lists/{lid} の下に置く。リストの名前・順番・削除の印は lists/{lid}（main は lists/main）に入れる
+const MAIN_LIST = "main", MAIN_NAME = "いつもの買い物";
+let curListId = MAIN_LIST, listBase = null, listDocs = new Map(), listsErr = "", listsReady = false;
+let itemsUnsub = null, shopUnsub = null, loadTimer = null;
 // 買い出しリスト shopping/{id} = { name, qty, tag, checked, by（足した人）, auto（在庫が減って自動で入った）, createdMs }
 let shopping = [], shopErr = "";
 const MODE_KEY = "family-shopping-mode";
@@ -494,12 +581,17 @@ const ICON_TRASH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16
 
 /* ---------- 表示 ---------- */
 const qtyOf = (it) => Math.max(0, Number(it.qty) || 0);
-// タグの順番は家族で共有（household.tagOrder）。入っていないタグはうしろに並ぶ
+// タグの順番は家族で共有し、リストごとに持つ（main は household.tagOrder、ほかは lists/{lid} の tagOrder）。入っていないタグはうしろに並ぶ
+function curTagOrder() {
+  if (curListId === MAIN_LIST) return (household && household.tagOrder) || [];
+  const d = listDocs.get(curListId);
+  return d && Array.isArray(d.tagOrder) ? d.tagOrder : [];
+}
 function allTags() {
   const used = new Set([...items, ...shopping].map((i) => i.tag || "その他"));
   const extra = [...used].filter((t) => !DEFAULT_TAGS.includes(t)).sort((a, b) => a.localeCompare(b, "ja"));
   const base = [...DEFAULT_TAGS, ...extra];
-  const order = (household && household.tagOrder) || [];
+  const order = curTagOrder();
   return [...order.filter((t) => base.includes(t)), ...base.filter((t) => !order.includes(t))];
 }
 // 項目の順番（order）。並べ替えていない項目は名前順でうしろに並ぶ
@@ -824,9 +916,10 @@ function moveTag(t, dir) {
   if (nb === undefined) return;
   const a = all.indexOf(t), b = all.indexOf(nb);
   [all[a], all[b]] = [all[b], all[a]];
-  household.tagOrder = all;
+  if (curListId === MAIN_LIST) household.tagOrder = all;
+  else listDocs.set(curListId, { ...(listDocs.get(curListId) || {}), tagOrder: all });
   render();
-  setDoc(hhDoc, { tagOrder: all }, { merge: true }).catch(() => toast("並べ替えを保存できませんでした。電波を確認してください"));
+  setDoc(listBase, { tagOrder: all }, { merge: true }).catch(() => toast("並べ替えを保存できませんでした。電波を確認してください"));
 }
 
 $("list").addEventListener("click", (e) => {
@@ -1142,7 +1235,7 @@ let purchasesUnsub = null, purchasesErr = "";
 function subscribePurchases() {
   if (purchasesUnsub) purchasesUnsub();
   purchasesErr = "";
-  purchasesUnsub = onSnapshot(collection(hhDoc, "purchases"), (snap) => {
+  purchasesUnsub = onSnapshot(collection(listBase, "purchases"), (snap) => {
     purchases = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     purchasesErr = "";
     if (!$("histBack").hidden) renderHistory();
@@ -1226,7 +1319,7 @@ $("histList").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
   if (!del) return;
   if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "もう一度押すと削除します"; return; }
-  deleteDoc(doc(fs, "households", household.id, "purchases", del.dataset.del)).catch(() => toast("削除できませんでした"));
+  deleteDoc(doc(listBase, "purchases", del.dataset.del)).catch(() => toast("削除できませんでした"));
   histView = { type: "list" }; renderHistory(); histSheet().scrollTop = histListScroll;
 });
 
@@ -1609,7 +1702,7 @@ async function applyReceipt() {
   const rows = rcRows.filter((r) => r.on && r.name.trim());
   $("rcApply").disabled = true; $("rcApply").textContent = "入れています…";
   // 買い物の履歴（お店・日付・項目名・金額）を残す
-  const histSave = addDoc(collection(hhDoc, "purchases"), {
+  const histSave = addDoc(collection(listBase, "purchases"), {
     store: rcStore.trim(),
     date: /^\d{4}-\d{2}-\d{2}$/.test(rcDate) ? rcDate : todayStr(),
     lines: rows.map((r) => ({ name: r.name.trim(), product: (r.products || []).join("・"), qty: r.qty, price: r.price || 0 })),
@@ -1669,14 +1762,11 @@ function openHousehold(id, isNew) {
   household = { id, geminiKey: "" };
   if (location.hash !== "#h=" + id) history.replaceState(null, "", "#h=" + id);
   hhDoc = doc(fs, "households", id);
-  itemsCol = collection(hhDoc, "items");
-  shopCol = collection(hhDoc, "shopping");
   $("tabs").hidden = false; $("appTitle").hidden = true; $("tagbar").hidden = false; $("searchBtn").hidden = false;
   $("toolbar").hidden = false; $("dock").hidden = false; $("setBtn").hidden = false; $("histBtn").hidden = false;
-  $("list").innerHTML = `<div class="empty"><strong>リストを読み込んでいます</strong>家族で共有しているリストに接続しています。</div>`;
+  $("listsBtn").hidden = false;
   if (isNew) setDoc(hhDoc, { createdAt: serverTimestamp() }, { merge: true }).catch(() => {});
 
-  const loadTimer = setTimeout(() => { if (!loaded) notice("リストにつながりません。電波のよい場所で開き直してください。"); }, 10000);
   onSnapshot(hhDoc, (snap) => {
     const d = snap.data() || {};
     household.geminiKey = d.geminiKey || "";
@@ -1684,25 +1774,251 @@ function openHousehold(id, isNew) {
     household.tagOrder = Array.isArray(d.tagOrder) ? d.tagOrder : [];
     if (loaded) render();
   }, () => {});
-  subscribePurchases();
-  onSnapshot(shopCol, (snap) => {
-    shopping = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.name);
-    shopErr = "";
-    if (loaded) render();
-  }, (e) => { shopErr = (e && e.code) || "error"; if (loaded) render(); });
-  onSnapshot(itemsCol, (snap) => {
-    items = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.name);
-    loaded = true;
-    if (!snap.metadata.fromCache) { clearTimeout(loadTimer); notice(""); }
-    render();
-  }, () => {
-    clearTimeout(loadTimer);
-    loaded = true;
-    notice("リストを読み込めませんでした。招待リンクが正しいか確認してください。");
-    render();
-  });
+  onSnapshot(collection(hhDoc, "lists"), (snap) => {
+    listDocs = new Map(snap.docs.map((d) => [d.id, d.data()]));
+    listsErr = "";
+    // 端末に残っていた古い一覧だけのときは、見ているリストが消えたとはまだ決めない
+    if (!snap.metadata.fromCache) listsReady = true;
+    listsChanged();
+  }, (e) => { listsErr = (e && e.code) || "error"; listsReady = true; listDocs = new Map(); listsChanged(); });
+
+  openList(lsGet(listKey()) || MAIN_LIST, true);
   if (isNew) setTimeout(() => { notice(`リストを作りました。<button type="button" id="goInvite">家族を招待する</button>`); const b = $("goInvite"); if (b) b.onclick = () => openSettings("share"); }, 600);
 }
+
+/* ---------- 複数のリスト ---------- */
+const listKey = () => "family-shopping-list:" + household.id;   // この端末で最後に見たリスト
+const listBaseFor = (lid) => (lid === MAIN_LIST ? hhDoc : doc(hhDoc, "lists", lid));
+const listName = (lid) => { const d = listDocs.get(lid); return (d && d.name) || (lid === MAIN_LIST ? MAIN_NAME : "名前のないリスト"); };
+// 表示するリスト（削除の印が付いたものは出さない）。main は lists/main が無くても必ずある
+function visibleLists() {
+  const out = [];
+  if (!(listDocs.get(MAIN_LIST) || {}).deleted) out.push({ id: MAIN_LIST, order: (listDocs.get(MAIN_LIST) || {}).order ?? 0 });
+  for (const [id, d] of listDocs) if (id !== MAIN_LIST && !d.deleted && d.name) out.push({ id, order: d.order ?? 1e9, ms: d.createdMs || 0 });
+  out.sort((a, b) => a.order - b.order || (a.ms || 0) - (b.ms || 0));
+  if (!out.length) out.push({ id: MAIN_LIST, order: 0 });   // すべて消えていたら最初のリストを出す
+  return out.map((l) => ({ ...l, name: listName(l.id) }));
+}
+
+// リストを切りかえる: 今のリストの見張りをやめ、新しいリストの在庫・買い出し・履歴を読み込む
+function openList(lid, first) {
+  if (itemsUnsub) itemsUnsub();
+  if (shopUnsub) shopUnsub();
+  if (purchasesUnsub) { purchasesUnsub(); purchasesUnsub = null; }
+  clearTimeout(loadTimer);
+  if (reorderMode) $("reorderBtn").click();
+  curListId = lid; lsSet(listKey(), lid);
+  listBase = listBaseFor(lid);
+  itemsCol = collection(listBase, "items");
+  shopCol = collection(listBase, "shopping");
+  items = []; shopping = []; purchases = []; shopErr = ""; loaded = false;
+  filterTag = "all"; query = ""; $("q").value = ""; $("qclear").hidden = true;
+  $("editBack").hidden = true; editing = null; $("histBack").hidden = true;
+  if (!first) notice("");
+  paintListName();
+  render();
+  $("list").innerHTML = `<div class="empty"><strong>リストを読み込んでいます</strong>家族で共有しているリストに接続しています。</div>`;
+
+  loadTimer = setTimeout(() => { if (!loaded) notice("リストにつながりません。電波のよい場所で開き直してください。"); }, 10000);
+  subscribePurchases();
+  shopUnsub = onSnapshot(shopCol, (snap) => {
+    shopping = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.name);
+    shopErr = "";
+    shopCounts.set(lid, shopping.filter((s) => !s.checked).length);
+    if (loaded) render();
+    paintListName();
+  }, (e) => { shopErr = (e && e.code) || "error"; if (loaded) render(); });
+  itemsUnsub = onSnapshot(itemsCol, (snap) => {
+    items = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.name);
+    loaded = true;
+    stockCounts.set(lid, items.length);
+    if (!snap.metadata.fromCache) { clearTimeout(loadTimer); notice(""); }
+    render();
+  }, (e) => {
+    clearTimeout(loadTimer);
+    loaded = true;
+    notice(lid !== MAIN_LIST && e && e.code === "permission-denied"
+      ? "このリストを読み込めませんでした。Firebase の「ルール」に lists の行が入っていないようです（README の「リストを増やす機能のためのルール」）。"
+      : "リストを読み込めませんでした。招待リンクが正しいか確認してください。");
+    render();
+  });
+}
+
+// 他のリストの「買うもの」の数（一覧の赤い丸と、左上のボタンの点に使う）
+const shopCounts = new Map(), stockCounts = new Map(), countUnsubs = new Map();
+function watchShopCounts() {
+  const ids = new Set(visibleLists().map((l) => l.id));
+  for (const [id, un] of countUnsubs) if (!ids.has(id)) { un(); countUnsubs.delete(id); }
+  for (const id of ids) {
+    if (countUnsubs.has(id)) continue;
+    countUnsubs.set(id, onSnapshot(collection(listBaseFor(id), "shopping"), (snap) => {
+      shopCounts.set(id, snap.docs.filter((d) => { const x = d.data(); return x.name && !x.checked; }).length);
+      paintListName();
+    }, () => {}));
+  }
+}
+
+function listsChanged() {
+  const vis = visibleLists();
+  // 見ているリストが（家族の誰かに）削除されたら、いちばん上のリストに切りかえる
+  if (listsReady && !vis.some((l) => l.id === curListId)) {
+    const gone = listName(curListId);
+    openList(vis[0].id);
+    toast(`「${gone}」は削除されたので、「${vis[0].name}」を表示しています`);
+  }
+  if (!listsErr) watchShopCounts();
+  paintListName();
+  if (drawerOpen()) renderDrawer();
+}
+
+function paintListName() {
+  if (!household) return;
+  const name = listName(curListId);
+  $("curName").innerHTML = `<span>${esc(name)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  $("curName").setAttribute("aria-label", `今のリスト: ${name}（押すとリストの一覧が開きます）`);
+  const others = visibleLists().some((l) => l.id !== curListId && shopCounts.get(l.id));
+  $("listsPip").hidden = !others;
+  $("listsBtn").setAttribute("aria-label", others ? "リストの一覧を開く（他のリストに買うものがあります）" : "リストの一覧を開く");
+  if (drawerOpen()) renderDrawer();
+}
+
+/* ---------- リストの一覧（左から出る画面） ---------- */
+let listEdit = false, listRenaming = null, listDelArmed = null;
+const ICON_LISTBOX = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 10.5h10.3L20 7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>`;
+const drawerOpen = () => $("drawer").classList.contains("open");
+
+function renderDrawer() {
+  const vis = visibleLists();
+  $("listEditBtn").textContent = listEdit ? "完了" : "編集";
+  $("listEditBtn").setAttribute("aria-pressed", String(listEdit));
+  const keepFocus = $("dbody").contains(document.activeElement) && document.activeElement.tagName === "INPUT";
+  if (keepFocus) return;   // 名前を入力中は描き直さない（家族の変更で入力が消えないように）
+  $("dbody").innerHTML = vis.map((l, i) => {
+    if (listRenaming === l.id) {
+      return `<div class="litem"><form class="renamebox" data-rename="${esc(l.id)}">
+        <input type="text" maxlength="20" value="${esc(l.name)}" aria-label="リストの新しい名前"><button type="submit">決定</button></form></div>`;
+    }
+    const n = shopCounts.get(l.id) || 0, st = stockCounts.get(l.id);
+    const info = [st != null ? `在庫 ${st}品` : "", n ? `買うもの ${n}品` : ""].filter(Boolean).join("・") || " ";
+    const acts = listEdit ? `<div class="lact">
+        <button type="button" class="mv" data-lup="${i}" ${i === 0 ? "disabled" : ""} aria-label="${esc(l.name)}を上へ">${ICON_UP}</button>
+        <button type="button" class="mv" data-ldown="${i}" ${i === vis.length - 1 ? "disabled" : ""} aria-label="${esc(l.name)}を下へ">${ICON_DOWN}</button>
+        <button type="button" data-lren="${esc(l.id)}">名前</button>
+        <button type="button" class="ldel${listDelArmed === l.id ? " armed" : ""}" data-ldel="${esc(l.id)}">${listDelArmed === l.id ? "本当に削除" : "削除"}</button>
+      </div>` : "";
+    return `<div class="litem${l.id === curListId ? " cur" : ""}${listEdit ? " editing" : ""}">
+      <button type="button" class="lpick" data-lpick="${esc(l.id)}" ${l.id === curListId ? 'aria-current="true"' : ""}>
+        <span class="ic">${ICON_LISTBOX}</span>
+        <span class="tx"><strong>${esc(l.name)}</strong><small>${info}</small></span>
+        ${!listEdit && n ? `<span class="tbadge" aria-label="買うもの${n}品">${n}</span>` : ""}
+      </button>${acts}</div>`;
+  }).join("");
+  const r = $("dbody").querySelector(".renamebox input");
+  if (r) { r.focus(); r.select(); }
+}
+
+function openDrawer() {
+  listEdit = false; listRenaming = null; listDelArmed = null;
+  $("addListBox").hidden = true; $("addListBtn").hidden = false;
+  renderDrawer();
+  $("drawer").classList.add("open"); $("drawerBack").classList.add("open");
+  $("drawer").setAttribute("aria-hidden", "false");
+  setTimeout(() => { const c = $("dbody").querySelector('[aria-current="true"]'); if (c) c.focus({ preventScroll: true }); }, 60);
+  // 他のリストの在庫の品数は、開いたときに1回だけ数える
+  for (const l of visibleLists()) {
+    if (l.id === curListId) continue;
+    getCountFromServer(collection(listBaseFor(l.id), "items"))
+      .then((c) => { stockCounts.set(l.id, c.data().count); if (drawerOpen()) renderDrawer(); })
+      .catch(() => {});
+  }
+}
+function closeDrawer() {
+  if (!drawerOpen()) return;
+  $("drawer").classList.remove("open"); $("drawerBack").classList.remove("open");
+  $("drawer").setAttribute("aria-hidden", "true");
+  $("listsBtn").focus({ preventScroll: true });
+}
+const rulesMsg = "リストを増やすには、Firebase の「ルール」に lists の行を入れて「公開」してください（README の「リストを増やす機能のためのルール」）。";
+const listSaveErr = (e) => {
+  if (e && e.code === "permission-denied") { closeDrawer(); notice(rulesMsg); }
+  else toast("保存できませんでした。電波を確認してください");
+};
+
+$("listsBtn").addEventListener("click", openDrawer);
+$("curName").addEventListener("click", openDrawer);
+$("drawerBack").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen()) closeDrawer(); });
+$("listEditBtn").addEventListener("click", () => {
+  if (!listEdit && listsErr === "permission-denied") { closeDrawer(); notice(rulesMsg); return; }
+  listEdit = !listEdit; listRenaming = null; listDelArmed = null; renderDrawer();
+});
+
+$("dbody").addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.lpick) {
+    if (listEdit) return;
+    const lid = t.dataset.lpick;
+    closeDrawer();
+    if (lid !== curListId) { openList(lid); scrollTo(0, 0); toast(`「${listName(lid)}」を表示しています`); }
+    return;
+  }
+  if (t.dataset.lup || t.dataset.ldown) {
+    const vis = visibleLists(), i = +(t.dataset.lup || t.dataset.ldown), j = t.dataset.lup ? i - 1 : i + 1;
+    if (j < 0 || j >= vis.length) return;
+    [vis[i], vis[j]] = [vis[j], vis[i]];
+    const b = writeBatch(fs);
+    vis.forEach((l, k) => b.set(doc(hhDoc, "lists", l.id), { order: k }, { merge: true }));
+    b.commit().catch(listSaveErr);
+    return;
+  }
+  if (t.dataset.lren) { listRenaming = t.dataset.lren; listDelArmed = null; renderDrawer(); return; }
+  if (t.dataset.ldel) {
+    const lid = t.dataset.ldel, vis = visibleLists();
+    if (vis.length === 1) { toast("リストが1つだけのときは削除できません"); return; }
+    if (listDelArmed !== lid) { listDelArmed = lid; renderDrawer(); return; }   // 1回目は「本当に削除」に変わるだけ
+    listDelArmed = null;
+    const name = listName(lid);
+    // 中身はすぐには消さず「削除の印」を付けるだけ。数秒間は「元に戻す」で戻せる
+    setDoc(doc(hhDoc, "lists", lid), { deleted: true, deletedAt: serverTimestamp(), ...(lid === MAIN_LIST && !listDocs.has(MAIN_LIST) ? { name: MAIN_NAME, order: 0 } : {}) }, { merge: true }).catch(listSaveErr);
+    if (lid === curListId) { const next = vis.find((l) => l.id !== lid); openList(next.id); }
+    toast(`「${name}」を削除しました`, { label: "元に戻す", run: () => setDoc(doc(hhDoc, "lists", lid), { deleted: false }, { merge: true }).catch(() => toast("元に戻せませんでした")) });
+  }
+});
+$("dbody").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target.closest("[data-rename]"); if (!f) return;
+  const name = f.querySelector("input").value.trim();
+  const lid = f.dataset.rename;
+  listRenaming = null;
+  f.querySelector("input").blur();
+  if (name && name !== listName(lid)) {
+    listDocs.set(lid, { ...(listDocs.get(lid) || {}), name });
+    setDoc(doc(hhDoc, "lists", lid), { name }, { merge: true }).catch(listSaveErr);
+    paintListName();
+  }
+  renderDrawer();
+});
+$("addListBtn").addEventListener("click", () => {
+  if (listsErr === "permission-denied") { closeDrawer(); notice(rulesMsg); return; }
+  $("addListBtn").hidden = true; $("addListBox").hidden = false; $("addListName").value = ""; $("addListName").focus();
+});
+$("addListBox").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("addListName").value.trim();
+  if (!name) { $("addListName").focus(); return; }
+  const vis = visibleLists();
+  if (vis.some((l) => l.name === name)) { toast("同じ名前のリストがあります"); return; }
+  const ref = doc(collection(hhDoc, "lists"));
+  const order = Math.max(...vis.map((l) => (Number.isFinite(l.order) && l.order < 1e9 ? l.order : 0))) + 1;
+  const data = { name, order, createdAt: serverTimestamp(), createdMs: Date.now(), by: myName() || null };
+  listDocs.set(ref.id, data);   // 保存の知らせを待たずに、すぐ切りかえる
+  setDoc(ref, data).catch(listSaveErr);
+  $("addListName").blur();
+  $("addListBox").hidden = true; $("addListBtn").hidden = false;
+  closeDrawer();
+  openList(ref.id); scrollTo(0, 0);
+  toast(`「${name}」を作って切りかえました`);
+});
 
 (async function start() {
   if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("ここに")) {
