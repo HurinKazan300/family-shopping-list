@@ -170,6 +170,30 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
 .addlist { min-height: 50px; border-radius: 14px; border: 1.5px dashed var(--accent); background: none; color: var(--accent); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .addlist svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .dfoot .hint { margin: 0; color: var(--muted); font-size: .78rem; }
+/* ロック・変更の記録・アクセス権 */
+.brand .iconbtn { position: relative; }
+.lockic { width: 15px; height: 15px; margin-left: 5px; vertical-align: -2px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.menurow .lockic { width: 15px; height: 15px; }
+.lact .armed { background: var(--danger); border-color: var(--danger); color: var(--surface); }
+.lact [aria-disabled="true"] { opacity: .4; }
+.jtitle { font-family: var(--f-display); font-weight: 500; font-size: 1.2rem; }
+.joinform { display: grid; gap: 14px; text-align: left; }
+.hostclaim { margin-top: 20px; text-align: left; color: var(--muted); font-size: .9rem; }
+.hostclaim summary { padding: 10px 0; cursor: pointer; }
+.hostclaim .hint { margin-bottom: 8px; }
+.logday { margin: 14px 0 2px; font-size: .82rem; color: var(--muted); }
+.logrow { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.logrow time { flex: none; width: 3em; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.logrow > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.logrow small { margin-left: 8px; color: var(--muted); font-size: .78rem; }
+.logrow p { margin: 0; font-size: .92rem; }
+#logMore { width: 100%; margin-top: 10px; }
+#accBody { display: grid; gap: 10px; min-width: 0; }
+#accBody h4 { margin: 10px 0 0; font-size: .85rem; color: var(--muted); }
+#accBody .btn { min-height: 46px; }
+.acard { display: grid; gap: 6px; border: 1px solid var(--line); border-radius: var(--r); padding: 12px; overflow-wrap: anywhere; }
+.acard small { color: var(--muted); }
+.checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 /* 幅の狭いスマホでは、上の段のボタンを少し小さくして「在庫」「買い出し」のタブの幅を確保する */
 @media (max-width: 380px) {
   .brand { gap: 6px; }
@@ -332,6 +356,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
         </button>
         <button class="iconbtn" id="setBtn" type="button" aria-label="設定と家族の招待" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span class="pip" id="setPip" hidden></span>
         </button>
       </div>
     </div>
@@ -450,6 +475,18 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
         <span><strong>あなたの名前</strong><small id="nameMenuState">買い出しリストに誰が足したかを表示する</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
+      <button class="menurow" type="button" id="logMenu" hidden>
+        <span><strong>変更の記録</strong><small>誰が・いつ・どのリストの何を変えたかを見る</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="menurow" type="button" id="accMenu" hidden>
+        <span><strong>メンバーとアクセス権</strong><small id="accMenuState"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="menurow" type="button" id="claimMenu" hidden>
+        <span><strong>ホストになる</strong><small id="claimState"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
       <label class="menurow" for="saveCamToggle">
         <span><strong>カメラの写真を保存</strong><small>撮ったレシートを「ダウンロード」フォルダに保存して、あとで写真フォルダから選び直せるようにする（このスマホだけの設定）</small></span>
         <input type="checkbox" id="saveCamToggle" class="switch">
@@ -457,7 +494,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
     </div>
 
     <div class="field" id="panel-share" hidden>
-      <p class="hint">このリンクを家族に送って開いてもらうと、同じリストを一緒に使えます。リンクを知っている人は誰でも見たり書いたりできるので、家族以外には送らないでください。</p>
+      <p class="hint" id="shareHint">このリンクを家族に送って開いてもらうと、同じリストを一緒に使えます。リンクを知っている人は誰でも見たり書いたりできるので、家族以外には送らないでください。</p>
       <div class="linkbox" id="inviteLink"></div>
       <div class="actions">
         <button class="btn" type="button" id="copyLink">リンクをコピー</button>
@@ -495,10 +532,28 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
   </div>
 </div>
 
+<div class="backdrop" id="logBack" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+    <h3 id="logTitle">変更の記録</h3>
+    <nav class="tagbar" id="logFilter" aria-label="リストで絞り込み"></nav>
+    <div id="logList"></div>
+    <button class="btn" type="button" id="logClose">閉じる</button>
+  </div>
+</div>
+
+<div class="backdrop" id="accBack" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+    <h3 id="accTitle">メンバーとアクセス権</h3>
+    <p class="hint">ホストだけに表示される画面です。</p>
+    <div id="accBody"></div>
+    <button class="btn" type="button" id="accClose">閉じる</button>
+  </div>
+</div>
+
 <div class="backdrop" id="nameBack" hidden>
   <form class="sheet" id="nameForm" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
     <h3 id="nameTitle">あなたの名前</h3>
-    <p class="hint">買い出しリストに品物を足したとき、誰が足したかを家族に表示します（例: パパ、ママ）。このスマホだけに保存され、あとで設定（歯車）から変えられます。</p>
+    <p class="hint">買い出しリストに足した人と、変更の記録に表示します（例: パパ、ママ）。あとで設定（歯車）から変えられます。</p>
     <label class="field"><span>表示する名前</span><input id="nameInput" type="text" maxlength="10" placeholder="例: ママ" autocomplete="off"></label>
     <div class="actions">
       <button class="btn" type="button" id="nameSkip">表示しない</button>
@@ -523,7 +578,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
       <input id="addListName" type="text" maxlength="20" placeholder="例: ドラッグストア" autocomplete="off" aria-label="新しいリストの名前">
       <button type="submit">作る</button>
     </form>
-    <p class="hint">リストは家族みんなで共有されます（招待リンクは今までと同じ1つだけ）。</p>
+    <p class="hint">リストが増えても、招待リンクは今までと同じ1つだけです。リストを使える人は、ホストが決めます。</p>
   </div>
 </aside>
 
@@ -535,6 +590,7 @@ import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/1
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, increment, arrayUnion, serverTimestamp, writeBatch, getCountFromServer,
+  arrayRemove, deleteField, getDocs, query as queryOf, where, orderBy, limit,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { FIREBASE_CONFIG, GEMINI_MODEL } from "./config.js";
 
@@ -576,6 +632,7 @@ const onShop = (name) => shopping.find((s) => !s.checked && norm(s.name) === nor
 // しまったタグは、在庫と買い出しで別々に覚える
 const ckey = (t) => (mode === "shop" ? "s:" : "") + t;
 const ICON_CART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 10.5h10.3L20 7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>`;
+const ICON_LOCK = `<svg class="lockic" viewBox="0 0 24 24" role="img" aria-label="ロック中"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 const ICON_CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
 const ICON_TRASH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`;
 
@@ -771,6 +828,7 @@ function bump(id, d) {
   if (!it || (d < 0 && qtyOf(it) === 0)) return;
   updateDoc(doc(itemsCol, id), { qty: increment(d), updatedAt: serverTimestamp() })
     .catch(() => toast("保存できませんでした。電波を確認してください"));
+  logQty("i" + id, `在庫「${it.name}」`, qtyOf(it), d);
   if (d < 0) {
     const left = qtyOf(it) + d;
     // 「いつもの量」を決めていればそちらを優先。決めていなくて0個になったら、入れるか聞く
@@ -796,6 +854,9 @@ function finishName(name) {
   lsSet(NAME_KEY, name); lsSet(NAME_ASKED, "1");
   $("nameBack").hidden = true;
   $("nameMenuState").textContent = name ? `「${name}」と表示しています` : "名前を表示していません";
+  // 家族やホストの一覧に出る名前もそろえる
+  if (name && role === "member") updateDoc(myMemberDoc, { name }).catch(() => {});
+  if (name && role === "host") updateDoc(hhDoc, { [`hostNames.${myUid}`]: name }).catch(() => {});
   const r = nameDone; nameDone = null; if (r) r();
 }
 $("nameForm").addEventListener("submit", (e) => { e.preventDefault(); finishName($("nameInput").value.trim()); });
@@ -806,9 +867,12 @@ $("nameMenu").addEventListener("click", () => askName(true));
 function addToShop(name, qty, tag, opts = {}) {
   const hit = onShop(name);
   if (hit) {
+    const had = Number(hit.qty) || 1;
+    logChange(`買い出し「${hit.name}」の個数を ${had}→${had + qty} に変更`);
     return updateDoc(doc(shopCol, hit.id), { qty: increment(qty), updatedAt: serverTimestamp() }).then(() => "merged");
   }
   const stock = items.find((i) => norm(i.name) === norm(name));
+  logChange(`買い出しに「${name.trim()}」を${qty}個追加${opts.auto ? "（在庫が減ったので自動）" : ""}`);
   return addDoc(shopCol, {
     name: name.trim(), qty, tag: tag || (stock && stock.tag) || "その他", checked: false,
     by: opts.auto ? "" : myName(), auto: !!opts.auto, createdAt: serverTimestamp(), createdMs: Date.now(),
@@ -833,28 +897,33 @@ function shopBump(id, d) {
   const s = shopping.find((x) => x.id === id);
   if (!s || (d < 0 && (Number(s.qty) || 1) <= 1)) return;
   updateDoc(doc(shopCol, id), { qty: increment(d), updatedAt: serverTimestamp() }).catch(saveErr);
+  logQty("s" + id, `買い出し「${s.name}」`, Number(s.qty) || 1, d);
 }
 function shopCheck(id) {
   const s = shopping.find((x) => x.id === id);
   if (!s) return;
   updateDoc(doc(shopCol, id), { checked: !s.checked, checkedAt: s.checked ? null : serverTimestamp() }).catch(saveErr);
+  logChange(s.checked ? `買い出し「${s.name}」をまだ買っていないに戻した` : `買い出し「${s.name}」を買ったにした`);
 }
 function shopRemove(id) {
   const s = shopping.find((x) => x.id === id);
   if (!s) return;
   const { id: _, ...data } = s;
-  deleteDoc(doc(shopCol, id)).catch(saveErr);
-  toast(`「${s.name}」を買い出しリストから消しました`, { label: "元に戻す", run: () => setDoc(doc(shopCol, id), data).catch(() => toast("元に戻せませんでした")) });
+  const ref = doc(shopCol, id), lid = curListId;   // 途中でリストを切りかえても、元のリストに戻せるように覚えておく
+  deleteDoc(ref).catch(saveErr);
+  logChange(`買い出しから「${s.name}」を消した`);
+  toast(`「${s.name}」を買い出しリストから消しました`, { label: "元に戻す", run: () => { setDoc(ref, data).catch(() => toast("元に戻せませんでした")); logChange(`買い出しの「${s.name}」を元に戻した`, lid); } });
 }
 function clearDone() {
   const done = shopping.filter((s) => s.checked);
   if (!done.length) return;
-  const b = writeBatch(fs);
-  done.forEach((s) => b.delete(doc(shopCol, s.id)));
+  const b = writeBatch(fs), col = shopCol, lid = curListId, names = shortNames(done.map((s) => s.name));
+  done.forEach((s) => b.delete(doc(col, s.id)));
   b.commit().catch(saveErr);
+  logChange(`買った物${done.length}品を買い出しから消した（${names}）`);
   toast(`買った物（${done.length}品）を消しました`, {
     label: "元に戻す",
-    run: () => { const r = writeBatch(fs); done.forEach(({ id, ...data }) => r.set(doc(shopCol, id), data)); r.commit().catch(() => toast("元に戻せませんでした")); },
+    run: () => { const r = writeBatch(fs); done.forEach(({ id, ...data }) => r.set(doc(col, id), data)); r.commit().catch(() => toast("元に戻せませんでした")); logChange(`消した買った物${done.length}品を元に戻した（${names}）`, lid); },
   });
 }
 function setMode(m) {
@@ -867,17 +936,20 @@ function setMode(m) {
 $("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode); });
 
 // 同じ名前があれば個数を足し、なければ新しく作る。brands はレシートの商品名（ナチュレ恵など）
-async function addOrMerge(name, qty, tag, brands = []) {
+// quiet: 変更の記録は、呼んだ側でまとめて残す
+async function addOrMerge(name, qty, tag, brands = [], quiet = false) {
   const key = norm(name);
   const hit = items.find((i) => norm(i.name) === key);
   if (hit) {
     const patch = { qty: qtyOf(hit) === 0 ? qty : increment(qty), updatedAt: serverTimestamp() };
     if (brands.length) patch.brands = arrayUnion(...brands);
+    if (!quiet) logChange(`在庫「${hit.name}」の個数を ${qtyOf(hit)}→${qtyOf(hit) + qty} に変更`);
     await updateDoc(doc(itemsCol, hit.id), patch);
     return "merged";
   }
   const data = { name: name.trim(), qty, tag: tag || "その他", createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
   if (brands.length) data.brands = brands;
+  if (!quiet) logChange(`在庫に「${data.name}」を${qty}個追加（${data.tag}）`);
   const ref = await addDoc(itemsCol, data);
   if (!items.some((i) => i.id === ref.id)) items.push({ id: ref.id, name: name.trim(), qty, tag });   // 次の行の重複判定にすぐ使う
   return "added";
@@ -887,10 +959,12 @@ async function addOrMerge(name, qty, tag, brands = []) {
 function removeItem(it) {
   if (!it) return;
   const { id, ...data } = it;
-  deleteDoc(doc(itemsCol, id)).catch(() => toast("削除できませんでした。電波を確認してください"));
+  const ref = doc(itemsCol, id), lid = curListId;
+  logChange(`在庫から「${it.name}」を削除（${qtyOf(it)}個）`);
+  deleteDoc(ref).catch(() => toast("削除できませんでした。電波を確認してください"));
   toast(`「${it.name}」を削除しました`, {
     label: "元に戻す",
-    run: () => setDoc(doc(itemsCol, id), data).catch(() => toast("元に戻せませんでした")),
+    run: () => { setDoc(ref, data).catch(() => toast("元に戻せませんでした")); logChange(`在庫の「${it.name}」を元に戻した`, lid); },
   });
 }
 
@@ -904,6 +978,7 @@ function moveItem(id, dir) {
   if (j < 0 || j >= group.length) return;
   [group[i], group[j]] = [group[j], group[i]];
   const b = writeBatch(fs);
+  logLater("order", (e) => { e.text = "在庫の並び順を変更"; });
   group.forEach((g, k) => { if (g.order !== k) b.update(doc(itemsCol, g.id), { order: k }); });
   b.commit().catch(() => toast("並べ替えを保存できませんでした。電波を確認してください"));
 }
@@ -919,6 +994,7 @@ function moveTag(t, dir) {
   if (curListId === MAIN_LIST) household.tagOrder = all;
   else listDocs.set(curListId, { ...(listDocs.get(curListId) || {}), tagOrder: all });
   render();
+  logLater("order", (e) => { e.text = "在庫の並び順を変更"; });
   setDoc(listBase, { tagOrder: all }, { merge: true }).catch(() => toast("並べ替えを保存できませんでした。電波を確認してください"));
 }
 
@@ -1067,6 +1143,12 @@ $("editForm").addEventListener("submit", async (e) => {
   try {
     if (it) {
       const p = updateDoc(doc(itemsCol, it.id), { name, qty, tag, minQty: min, updatedAt: serverTimestamp() });
+      const was = it.tag || "その他", wasMin = Number(it.minQty) || 0;
+      const ch = [
+        name !== it.name ? `名前を「${name}」に` : "", qty !== qtyOf(it) ? `個数を ${qtyOf(it)}→${qty}` : "",
+        tag !== was ? `タグを ${was}→${tag}` : "", min !== wasMin ? `いつもの量を ${wasMin || "なし"}→${min || "なし"}` : "",
+      ].filter(Boolean);
+      if (ch.length) logChange(`在庫「${it.name}」を変更（${ch.join("、")}）`);
       // いつもの量を変えて、すでに足りないときもすぐ入れる
       if (!checkLow({ ...it, name, tag, minQty: min }, qty)) toast("保存しました");
       await p;
@@ -1095,6 +1177,7 @@ function openSettings(panel) {
   $("keyInput").value = "";
   $("keyState").textContent = household.geminiKey ? "キーは保存済みです（変えるときだけ入れ直してください）。" : "まだキーが入っていません。";
   $("keyMenuState").textContent = household.geminiKey ? "キー設定済み" : "キーが未設定です";
+  claimArmed = false; paintRole();
   $("nameMenuState").textContent = myName() ? `「${myName()}」と表示しています` : lsGet(NAME_ASKED) ? "名前を表示していません" : "買い出しリストに誰が足したかを表示する";
   showPanel(typeof panel === "string" ? panel : null);
   $("setBack").hidden = false;
@@ -1137,6 +1220,7 @@ $("keySave").addEventListener("click", async () => {
     const model = await findModel(key);
     setDoc(hhDoc, { geminiKey: key, geminiModel: model, updatedAt: serverTimestamp() }, { merge: true })
       .catch(() => toast("キーを保存できませんでした。電波を確認してください"));
+    logAdmin("レシート読み取りのキーを変更");
     household.geminiKey = key; household.geminiModel = model;
     $("keyInput").value = "";
     $("keyState").textContent = "キーを確認して保存しました。家族のスマホでもレシート読み取りが使えます。";
@@ -1319,6 +1403,8 @@ $("histList").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
   if (!del) return;
   if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "もう一度押すと削除します"; return; }
+  const gone = purchases.find((p) => p.id === del.dataset.del);
+  if (gone) logChange(`買い物の履歴を削除（${fmtDate(gone.date)} ${gone.store || "お店不明"}）`);
   deleteDoc(doc(listBase, "purchases", del.dataset.del)).catch(() => toast("削除できませんでした"));
   histView = { type: "list" }; renderHistory(); histSheet().scrollTop = histListScroll;
 });
@@ -1719,9 +1805,10 @@ async function applyReceipt() {
   }
   let added = 0, merged = 0, failed = 0;
   for (const r of rows) {
-    try { (await addOrMerge(r.name.trim(), r.qty, r.tag, r.products)) === "merged" ? merged++ : added++; }
+    try { (await addOrMerge(r.name.trim(), r.qty, r.tag, r.products, true)) === "merged" ? merged++ : added++; }
     catch (e) { failed++; }
   }
+  logChange(`レシートから${rows.length - failed}品を在庫に入れた（${[rcStore.trim(), shortNames(rows.map((r) => `${r.name.trim()}×${r.qty}`))].filter(Boolean).join(": ")}）${toCheck.length ? `。買い出しの${toCheck.length}品を買ったにした` : ""}`);
   // 履歴が保存できたかを待って、結果も一緒に知らせる（電波が悪いときは8秒で先に進む）
   const hist = await Promise.race([histSave, new Promise((r) => setTimeout(() => r("pending"), 8000))]);
   closeReceipt();
@@ -1758,62 +1845,417 @@ function showWelcome() {
   };
 }
 
-function openHousehold(id, isNew) {
+// 家族のデータを開く。まず「自分がホストか・承認された家族か」を確かめ、使えるときだけリストを読み込む
+async function openHousehold(id, isNew) {
   household = { id, geminiKey: "" };
   if (location.hash !== "#h=" + id) history.replaceState(null, "", "#h=" + id);
   hhDoc = doc(fs, "households", id);
-  $("tabs").hidden = false; $("appTitle").hidden = true; $("tagbar").hidden = false; $("searchBtn").hidden = false;
-  $("toolbar").hidden = false; $("dock").hidden = false; $("setBtn").hidden = false; $("histBtn").hidden = false;
-  $("listsBtn").hidden = false;
-  if (isNew) setDoc(hhDoc, { createdAt: serverTimestamp() }, { merge: true }).catch(() => {});
+  myMemberDoc = doc(hhDoc, "members", myUid);
+  setChrome("off");
+  $("list").innerHTML = LOADING;
+  roleTimer = setTimeout(() => notice("つながりません。電波のよい場所で開き直してください。"), 12000);
+  if (isNew) {
+    // 新しく作った人がホストになる
+    try { await setDoc(hhDoc, { createdAt: serverTimestamp(), hostUids: [myUid], hostNames: { [myUid]: myName() || "ホスト" } }, { merge: true }); }
+    catch (e) { clearTimeout(roleTimer); notice("リストを作れませんでした。電波を確認して開き直してください。"); return; }
+  }
+  onSnapshot(myMemberDoc, (snap) => {
+    if (!snap.exists() && snap.metadata.fromCache) return;   // 端末にまだ無いだけかもしれないので、サーバーの返事を待つ
+    const was = myMember;
+    myMember = snap.exists() ? snap.data() : null;
+    if (myMember && myMember.status === "ok") {
+      if (myMember.name && !myName()) lsSet(NAME_KEY, myMember.name);
+      // 承認されると家族のデータを読めるようになるので、読み直す
+      if (hhDenied && !(was && was.status === "ok")) subscribeHh();
+    }
+    decideRole();
+  }, () => { rulesOld = true; myMember = null; decideRole(); });
+  subscribeHh();
+  if (isNew) setTimeout(() => { notice(`リストを作りました。<button type="button" id="goInvite">家族を招待する</button>`); const b = $("goInvite"); if (b) b.onclick = () => openSettings("share"); }, 1200);
+}
 
-  onSnapshot(hhDoc, (snap) => {
+/* ---------- ホスト・家族の役割 ---------- */
+// legacy: ホストがまだ決まっていない（リンクを知っている人は誰でも使える） / host / member: 承認された家族 / pending: 承認待ち / none: 未申請
+const LOADING = `<div class="empty"><strong>リストを読み込んでいます</strong>家族で共有しているリストに接続しています。</div>`;
+let myUid = "", role = "", hhData = null, hhDenied = false, hhUnsub = null, myMember, myMemberDoc = null;
+let rulesOld = false, appStarted = false, listsUnsub = null, roleTimer = null;
+const isArr = Array.isArray;
+
+function subscribeHh() {
+  if (hhUnsub) hhUnsub();
+  hhDenied = false; hhData = null;
+  hhUnsub = onSnapshot(hhDoc, (snap) => {
+    if (!snap.exists() && snap.metadata.fromCache) return;
     const d = snap.data() || {};
+    // ホストのスマホが増えたら、引き継ぎコードは使われて無効になっているので、画面からも消す
+    if (hostCode && hhData && isArr(hhData.hostUids) && isArr(d.hostUids) && d.hostUids.length > hhData.hostUids.length) hostCode = "";
+    hhData = d; hhDenied = false;
     household.geminiKey = d.geminiKey || "";
     household.geminiModel = d.geminiModel || "";
-    household.tagOrder = Array.isArray(d.tagOrder) ? d.tagOrder : [];
+    household.tagOrder = isArr(d.tagOrder) ? d.tagOrder : [];
+    decideRole();
     if (loaded) render();
-  }, () => {});
-  onSnapshot(collection(hhDoc, "lists"), (snap) => {
-    listDocs = new Map(snap.docs.map((d) => [d.id, d.data()]));
+    renderAccess();
+  }, () => { hhUnsub = null; hhData = null; hhDenied = true; decideRole(); });
+}
+
+function decideRole() {
+  if (claiming || myMember === undefined || (!hhData && !hhDenied)) return;
+  clearTimeout(roleTimer);
+  let r;
+  if (hhData && !isArr(hhData.hostUids)) r = "legacy";
+  else if (hhData && hhData.hostUids.includes(myUid)) r = "host";
+  else if (myMember) r = myMember.status === "ok" ? "member" : "pending";
+  else r = "none";
+  if (r !== role) applyRole(r);
+  paintRole();
+}
+
+function applyRole(r) {
+  const prev = role; role = r;
+  if (r === "host") watchMembers(); else unwatchMembers();
+  if (r === "pending" || r === "none") { stopApp(); showJoin(); return; }
+  if (!appStarted) {
+    appStarted = true; curListId = null;
+    notice(""); setChrome("app");
+    $("list").innerHTML = LOADING;
+    // 家族は、使えるリストが分かってから開く（listsChanged）。ホストはすぐ開く
+    if (r !== "member") openList(lsGet(listKey()) || MAIN_LIST, true);
+    startLists();
+  } else if ((prev === "member") !== (r === "member")) startLists();
+}
+
+function setChrome(kind) {
+  const app = kind === "app";
+  for (const id of ["tabs", "tagbar", "searchBtn", "toolbar", "dock", "histBtn"]) $(id).hidden = !app;
+  $("listsBtn").hidden = $("setBtn").hidden = kind === "off";
+  $("appTitle").hidden = app;
+}
+
+function stopList() {
+  for (const u of [itemsUnsub, shopUnsub, purchasesUnsub]) if (u) u();
+  itemsUnsub = shopUnsub = purchasesUnsub = null;
+  clearTimeout(loadTimer);
+  flushQty();
+  if (reorderMode) $("reorderBtn").click();
+  items = []; shopping = []; purchases = []; shopErr = ""; loaded = false;
+  $("editBack").hidden = true; editing = null; $("histBack").hidden = true;
+}
+// 使えなくなったとき（ホストに外されたときなど）に、見張りと画面をすべて片付ける
+function stopApp() {
+  if (appStarted) {
+    stopList();
+    if (listsUnsub) listsUnsub();
+    listsUnsub = null;
+    for (const u of countUnsubs.values()) u();
+    countUnsubs.clear(); shopCounts.clear(); stockCounts.clear();
+    listDocs = new Map(); curListId = null; listBase = null; appStarted = false;
+    closeDrawer();
+  }
+  for (const id of ["setBack", "logBack", "accBack", "nameBack"]) $(id).hidden = true;
+  setChrome("off");
+}
+
+function showJoin() {
+  const pend = role === "pending";
+  notice("");
+  $("list").innerHTML = `<div class="welcome">
+    <strong class="jtitle">${pend ? "ホストの承認を待っています" : "家族のリストに参加する"}</strong>
+    ${pend ? `<p>「${esc(myMember.name || "")}」として参加を申請しました。ホストが承認すると、この画面が自動でリストに切りかわります。</p>
+      <button class="btn" type="button" id="joinCancel">申請を取り消す</button>`
+    : `<p>このリストはホストが管理しています。名前を入れて申請し、ホストが承認すると使えるようになります。</p>
+      <form id="joinForm" class="joinform">
+        <label class="field"><span>あなたの名前（家族に表示されます）</span><input id="joinName" type="text" maxlength="10" required placeholder="例: ママ" autocomplete="off" value="${esc(myName())}"></label>
+        <button class="btn primary big" type="submit">参加を申請する</button>
+      </form>`}
+    <details class="hostclaim"><summary>ホストの方（スマホを変えたとき）</summary>
+      <p class="hint">前のスマホの 設定 →「メンバーとアクセス権」で作った引き継ぎコードを入れると、このスマホもホストになります。</p>
+      <form id="codeForm" class="inline field"><input id="codeInput" type="text" required placeholder="引き継ぎコード" autocomplete="off" aria-label="引き継ぎコード"><button class="btn" type="submit">ホストになる</button></form>
+    </details></div>`;
+  const askErr = (e) => toast(e && e.code === "permission-denied" ? "申請できませんでした。ホストに、Firebase のルールが新しいか確認してもらってください" : "保存できませんでした。電波を確認してください");
+  if (pend) $("joinCancel").onclick = () => deleteDoc(myMemberDoc).catch(saveErr);
+  else $("joinForm").onsubmit = (e) => {
+    e.preventDefault();
+    const name = $("joinName").value.trim();
+    if (!name) return;
+    lsSet(NAME_KEY, name); lsSet(NAME_ASKED, "1");
+    setDoc(myMemberDoc, { name, status: "pending", requestedMs: Date.now() }).catch(askErr);
+  };
+  $("codeForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const code = $("codeInput").value.replace(/[^A-Za-z0-9]/g, "");
+    if (!code) return;
+    const claim = doc(hhDoc, "hostClaims", myUid), typed = $("joinName") ? $("joinName").value.trim() : "";
+    if (typed) lsSet(NAME_KEY, typed);
+    try {
+      await setDoc(claim, { code });
+      await updateDoc(hhDoc, { hostUids: arrayUnion(myUid), [`hostNames.${myUid}`]: myName() || "ホスト" });
+    } catch (err) {
+      toast(err && err.code === "permission-denied" ? "コードが違うか、すでに使われています。前のスマホで作り直してください" : "保存できませんでした。電波を確認してください");
+      return;
+    }
+    // コードは1回使ったら無効にする
+    await clearHostCodes().catch(() => {});
+    deleteDoc(claim).catch(() => {});
+    logAdmin(`${myName() ? `「${myName()}」の` : "新しい"}スマホが、引き継ぎコードでホストになった`);
+    toast("このスマホがホストになりました");
+    subscribeHh();
+  };
+}
+
+/* ---------- 設定の中のメニュー（役割によって変わる） ---------- */
+let claimArmed = false;
+let claiming = false;   // ホストになる手続きがサーバーに届くまでは、まだホストとして読み込まない（早すぎると断られる）
+function paintRole() {
+  const pend = members.filter((m) => m.status !== "ok").length;
+  $("logMenu").hidden = !appStarted;
+  $("accMenu").hidden = role !== "host";
+  $("claimMenu").hidden = role !== "legacy";
+  $("accMenuState").textContent = pend ? `参加の申請が${pend}件あります` : "誰がどのリストを使えるかを決める（ホストだけに表示）";
+  $("setPip").hidden = !(role === "host" && pend);
+  $("claimState").textContent = rulesOld ? "先に Firebase のルールの更新が必要です（README の「ホストとアクセス権」）"
+    : claimArmed ? "もう一度押すと、このスマホがホストになります。家族は参加の申請と、あなたの承認が必要になります"
+    : "家族の参加と、使えるリストを管理する人になる";
+  $("shareHint").textContent = role === "legacy"
+    ? "このリンクを家族に送って開いてもらうと、同じリストを一緒に使えます。リンクを知っている人は誰でも見たり書いたりできるので、家族以外には送らないでください。"
+    : "このリンクを家族に送ってください。開いた人が名前を入れて参加を申請し、ホストが承認すると使えるようになります。";
+}
+$("claimMenu").addEventListener("click", async () => {
+  if (rulesOld) { toast("先に Firebase のルールを新しくしてください"); return; }
+  if (!claimArmed) { claimArmed = true; paintRole(); return; }
+  claimArmed = false; paintRole();
+  if (!myName()) await askName(true);
+  const name = myName();
+  if (!name) { toast("ホストになるには、名前を入れてください"); return; }
+  claiming = true;
+  try { await setDoc(hhDoc, { hostUids: [myUid], hostNames: { [myUid]: name } }, { merge: true }); }
+  catch (e) { toast("ホストになれませんでした。すでに別の人がホストになっていないか、電波を確認してください"); return; }
+  finally { claiming = false; decideRole(); }
+  logAdmin(`「${name}」がホストになった`);
+  toast("ホストになりました。「メンバーとアクセス権」で引き継ぎコードも作っておいてください");
+});
+
+/* ---------- 変更の記録 ---------- */
+// 記録は {リスト}/logs/{id} に足すだけで、あとから書きかえたり消したりはできない（firestore.rules）。
+// アクセス権やホストの変更は households/{hid}/adminlog に入れ、ホストだけが読める
+const whoAmI = () => myName() || (myMember && myMember.name) || hostNameOf(myUid) || "名前なし";
+const shortNames = (a) => a.slice(0, 12).join("・") + (a.length > 12 ? `・ほか${a.length - 12}品` : "");
+let lastLogMs = 0;   // 同じ瞬間の記録も、起きた順に並ぶようにする
+const putLog = (col, text) => { lastLogMs = Math.max(Date.now(), lastLogMs + 1); addDoc(col, { ms: lastLogMs, at: serverTimestamp(), uid: myUid, by: whoAmI(), text }).catch(() => {}); };
+function logChange(text, lid = curListId) {
+  flushQty();   // まとめ待ちの「個数の変更」を先に書いて、記録の順番が入れかわらないようにする
+  if (lid) putLog(collection(listBaseFor(lid), "logs"), text);
+}
+function logAdmin(text) { putLog(collection(hhDoc, "adminlog"), text); }
+// ＋−の連打や並べ替えは、手が止まって4秒たったら1件にまとめて残す
+const waitingLogs = new Map();
+function logLater(key, make) {
+  const lid = curListId, k = lid + ":" + key, e = waitingLogs.get(k) || { lid, n: 0 };
+  clearTimeout(e.timer);
+  make(e);
+  e.timer = setTimeout(() => flushOne(k), 4000);
+  waitingLogs.set(k, e);
+}
+function flushOne(k) {
+  const e = waitingLogs.get(k); if (!e) return;
+  clearTimeout(e.timer); waitingLogs.delete(k);
+  if (e.text) logChange(e.text, e.lid);
+  else if (e.n) logChange(`${e.label}の個数を ${e.from}→${e.from + e.n} に変更`, e.lid);
+}
+function flushQty() { for (const k of [...waitingLogs.keys()]) flushOne(k); }
+const logQty = (key, label, from, d) => logLater(key, (e) => { if (e.from === undefined) { e.from = from; e.label = label; } e.n += d; });
+addEventListener("pagehide", flushQty);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushQty(); });
+
+const ADMIN_LOG = "*admin";
+let logFilter = "all", logLimit = 100, logSeq = 0;
+function logSources() {
+  const out = visibleLists().map((l) => ({ id: l.id, name: l.name }));
+  if (role === "host") {
+    for (const [id, d] of listDocs) if (d.deleted) out.push({ id, name: listName(id) + "（削除済み）" });
+    out.push({ id: ADMIN_LOG, name: "アクセス権" });
+  }
+  return out;
+}
+async function loadLogs() {
+  const seq = ++logSeq, srcs = logSources();
+  if (logFilter !== "all" && !srcs.some((s) => s.id === logFilter)) logFilter = "all";
+  $("logFilter").innerHTML = [{ id: "all", name: "すべて" }, ...srcs].map((s) => `<button class="chip" type="button" data-log="${esc(s.id)}" aria-pressed="${logFilter === s.id}">${esc(s.name)}</button>`).join("");
+  if (logLimit === 100) $("logList").innerHTML = `<p class="hint">読み込んでいます…</p>`;
+  flushQty();
+  let failed = 0, more = false, cut = 0;
+  const parts = await Promise.all(srcs.filter((s) => logFilter === "all" || s.id === logFilter).map(async (s) => {
+    const col = s.id === ADMIN_LOG ? collection(hhDoc, "adminlog") : collection(listBaseFor(s.id), "logs");
+    try {
+      const rows = (await getDocs(queryOf(col, orderBy("ms", "desc"), limit(logLimit)))).docs.map((d) => ({ ...d.data(), list: s.name }));
+      // まだ続きがあるリストは、読み込んだ所より古い時間帯を出さない（抜けのある一覧にしないため）
+      if (rows.length >= logLimit) { more = true; cut = Math.max(cut, rows[rows.length - 1].ms || 0); }
+      return rows;
+    } catch (e) { failed++; return []; }
+  }));
+  if (seq !== logSeq) return;   // 待っている間に別のリストが選ばれた
+  const rows = parts.flat().filter((r) => (r.ms || 0) >= cut).sort((a, b) => (b.ms || 0) - (a.ms || 0));
+  let day = "";
+  $("logList").innerHTML = (failed ? `<p class="notice">読み込めなかった記録があります。電波と、Firebase のルールが新しいかを確認してください。</p>` : "") +
+    (rows.length ? rows.map((r) => {
+      const d = new Date(r.ms || 0), t = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${"日月火水木金土"[d.getDay()]}）`;
+      const head = t !== day ? `<h4 class="logday">${t}</h4>` : ""; day = t;
+      return `${head}<div class="logrow"><time>${hm(d)}</time><div><b>${esc(personName(r.uid) || r.by || "名前なし")}</b>${logFilter === "all" ? `<small>${esc(r.list)}</small>` : ""}<p>${esc(r.text || "")}</p></div></div>`;
+    }).join("") : failed ? "" : `<div class="empty"><strong>まだ記録がありません</strong>このあとの変更から、ここに残ります。</div>`) +
+    (more ? `<button class="btn" type="button" id="logMore">もっと前を見る</button>` : "");
+}
+$("logMenu").addEventListener("click", () => { logFilter = "all"; logLimit = 100; $("logBack").hidden = false; loadLogs(); });
+$("logFilter").addEventListener("click", (e) => { const c = e.target.closest("[data-log]"); if (c) { logFilter = c.dataset.log; logLimit = 100; loadLogs(); } });
+$("logList").addEventListener("click", (e) => { if (e.target.id === "logMore") { logLimit += 200; e.target.disabled = true; loadLogs(); } });
+$("logClose").addEventListener("click", () => { $("logBack").hidden = true; });
+$("logBack").addEventListener("click", (e) => { if (e.target === $("logBack")) $("logBack").hidden = true; });
+
+/* ---------- メンバーとアクセス権（ホストだけ） ---------- */
+// 使える人は lists/{lid}.access（スマホごとのIDの配列）に入れる。ホストはすべてのリストを使える
+let members = [], membersUnsub = null, accEdit = null, accArmed = null, hostCode = "";
+const hm = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+const hostNameOf = (uid) => ((hhData && hhData.hostNames) || {})[uid];
+// 記録の名前は書いた人の自己申告なので、ホストの画面では登録された名前を優先する
+const personName = (uid) => { const m = members.find((x) => x.id === uid); return hostNameOf(uid) || (m && m.name) || ""; };
+const accessOf = (lid) => { const d = listDocs.get(lid); return d && isArr(d.access) ? d.access : []; };
+function watchMembers() {
+  if (membersUnsub) return;
+  let known = null;
+  membersUnsub = onSnapshot(collection(hhDoc, "members"), (snap) => {
+    members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const pend = members.filter((m) => m.status !== "ok");
+    const fresh = pend.find((m) => !known || !known.has(m.id));
+    known = new Set(pend.map((m) => m.id));
+    if (fresh && $("accBack").hidden) toast(`「${fresh.name}」から参加の申請が届いています`, { label: "見る", run: openAccess });
+    paintRole(); renderAccess();
+  }, () => { membersUnsub = null; });
+}
+function unwatchMembers() { if (membersUnsub) membersUnsub(); membersUnsub = null; members = []; closeAccess(); }
+
+function openAccess() { watchMembers(); accEdit = accArmed = null; $("accBack").hidden = false; renderAccess(true); }
+function closeAccess() { $("accBack").hidden = true; hostCode = ""; accEdit = accArmed = null; }
+function renderAccess(force) {
+  if (role !== "host" || !hhData || $("accBack").hidden) return;
+  // チェックを選んでいる途中は、ほかの変更が届いても描き直さない（選んだ内容が消えないように）
+  if (!force && accEdit && members.some((m) => m.id === accEdit)) return;
+  const vis = visibleLists();
+  const card = (m) => {
+    const ok = m.status === "ok", id = esc(m.id), mine = vis.filter((l) => accessOf(l.id).includes(m.id));
+    const d = new Date(m.requestedMs || 0);
+    let body;
+    if (accEdit === m.id) {
+      body = `<div class="checks">${vis.map((l) => `<label><input type="checkbox" class="switch" value="${esc(l.id)}" ${(ok ? mine.includes(l) : l.id === MAIN_LIST) ? "checked" : ""}><span>${esc(l.name)}</span></label>`).join("")}</div>
+        <div class="actions"><button class="btn" type="button" data-acc="cancel">やめる</button><button class="btn primary" type="button" data-acc="save" data-uid="${id}">${ok ? "保存" : "承認する"}</button></div>`;
+    } else {
+      const armed = accArmed === m.id;
+      body = `<div class="actions"><button class="btn danger${armed ? " armed" : ""}" type="button" data-acc="remove" data-uid="${id}">${ok ? (armed ? "本当に外す" : "外す") : (armed ? "本当に断る" : "断る")}</button>
+        <button class="btn${ok ? "" : " primary"}" type="button" data-acc="edit" data-uid="${id}">${ok ? "リストを選ぶ" : "承認に進む"}</button></div>`;
+    }
+    const sub = accEdit === m.id ? "使えるリストを選んでください" : ok ? `使えるリスト: ${mine.map((l) => l.name).join("・") || "なし"}` : `申請: ${d.getMonth() + 1}/${d.getDate()} ${hm(d)}`;
+    return `<div class="acard"><b>${esc(m.name || "名前なし")}</b><small>${esc(sub)}</small>${body}</div>`;
+  };
+  const pend = members.filter((m) => m.status !== "ok"), ok = members.filter((m) => m.status === "ok");
+  $("accBody").innerHTML =
+    (pend.length ? `<h4>参加の申請（${pend.length}件）</h4>${pend.map(card).join("")}` : "") +
+    `<h4>メンバー</h4>${ok.map(card).join("") || `<p class="hint">まだいません。設定の「家族と共有」から招待リンクを送ってください。</p>`}
+    <h4>リストごとの使える人</h4><div class="menu">${vis.map((l) => `<div class="menurow"><span><strong>${esc(l.name)}${(listDocs.get(l.id) || {}).locked ? ICON_LOCK : ""}</strong><small>${esc(["ホスト", ...ok.filter((m) => accessOf(l.id).includes(m.id)).map((m) => m.name)].join("・"))}</small></span></div>`).join("")}</div>
+    <h4>ホストのスマホ</h4><div class="menu">${hhData.hostUids.map((u) => `<div class="menurow"><span><strong>${esc(hostNameOf(u) || "ホスト")}</strong>${u === myUid ? "<small>このスマホ</small>" : ""}</span>${u === myUid ? "" : `<button class="minibtn" type="button" data-acc="unhost" data-uid="${esc(u)}">${accArmed === u ? "本当に外す" : "外す"}</button>`}</div>`).join("")}</div>
+    ${hostCode ? `<div class="linkbox">${esc(hostCode)}</div>` : ""}
+    <button class="btn" type="button" data-acc="code">${hostCode ? "引き継ぎコードを作り直す" : "引き継ぎコードを作る"}</button>
+    <p class="hint">スマホを変えたり、ブラウザのデータを消したりすると、ホストではなくなります。先にコードを作って控えておくと、新しいスマホの参加画面で入れてホストに戻れます。コードは1回使うか、作り直すと無効になります。人には見せないでください。</p>`;
+}
+async function clearHostCodes() {
+  const old = await getDocs(collection(hhDoc, "hostKeys"));
+  await Promise.all(old.docs.map((d) => deleteDoc(doc(hhDoc, "hostKeys", d.id))));
+}
+async function saveAccess(m, want) {
+  const b = writeBatch(fs), add = [], del = [], fresh = m.status !== "ok";
+  for (const l of visibleLists()) {
+    const had = accessOf(l.id).includes(m.id);
+    if (want.has(l.id) === had) continue;
+    (had ? del : add).push(l.name);
+    b.set(doc(hhDoc, "lists", l.id), { access: had ? arrayRemove(m.id) : arrayUnion(m.id) }, { merge: true });
+  }
+  if (fresh) b.update(doc(hhDoc, "members", m.id), { status: "ok", approvedMs: Date.now() });
+  else if (!add.length && !del.length) return;
+  await b.commit();
+  const diff = [add.length ? `使えるようにした: ${add.join("・")}` : "", del.length ? `使えなくした: ${del.join("・")}` : ""].filter(Boolean).join("、");
+  logAdmin(fresh ? `「${m.name}」の参加を承認（${diff || "使えるリストなし"}）` : `「${m.name}」のアクセス権を変更（${diff}）`);
+  toast(fresh ? `「${m.name}」を承認しました` : "アクセス権を変えました");
+}
+$("accBody").addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-acc]"); if (!t) return;
+  const act = t.dataset.acc, uid = t.dataset.uid, m = members.find((x) => x.id === uid);
+  if (act === "edit" || act === "cancel") { accEdit = act === "edit" ? uid : null; accArmed = null; renderAccess(true); return; }
+  if ((act === "remove" || act === "unhost") && accArmed !== uid) { accArmed = uid; renderAccess(true); return; }
+  accArmed = null; t.disabled = true;
+  try {
+    if (act === "save" && m) {
+      await saveAccess(m, new Set([...t.closest(".acard").querySelectorAll("input:checked")].map((i) => i.value)));
+      accEdit = null;
+    } else if (act === "remove" && m) {
+      const b = writeBatch(fs);
+      b.delete(doc(hhDoc, "members", uid));
+      for (const id of listDocs.keys()) if (accessOf(id).includes(uid)) b.update(doc(hhDoc, "lists", id), { access: arrayRemove(uid) });
+      await b.commit();
+      logAdmin(m.status === "ok" ? `「${m.name}」をメンバーから外した` : `「${m.name}」の参加の申請を断った`);
+    } else if (act === "unhost") {
+      const name = hostNameOf(uid) || "ホスト";
+      await updateDoc(hhDoc, { hostUids: arrayRemove(uid), [`hostNames.${uid}`]: deleteField() });
+      logAdmin(`「${name}」のスマホをホストから外した`);
+    } else if (act === "code") {
+      await clearHostCodes();
+      const code = newHouseholdId();
+      await setDoc(doc(hhDoc, "hostKeys", code), { createdMs: Date.now() });
+      hostCode = code;
+      logAdmin("ホストの引き継ぎコードを作った");
+    }
+  } catch (err) { saveErr(); }
+  if (t.isConnected) t.disabled = false;
+  renderAccess(true);
+});
+$("accMenu").addEventListener("click", openAccess);
+$("accClose").addEventListener("click", closeAccess);
+$("accBack").addEventListener("click", (e) => { if (e.target === $("accBack")) closeAccess(); });
+
+/* ---------- 複数のリスト ---------- */
+// 家族は、使えるようにしてもらったリストだけを読み込む
+function startLists() {
+  if (listsUnsub) listsUnsub();
+  listsReady = false; listDocs = new Map();
+  const col = collection(hhDoc, "lists"), member = role === "member";
+  listsUnsub = onSnapshot(member ? queryOf(col, where("access", "array-contains", myUid)) : col, (snap) => {
+    // 家族が作ったリストは、サーバーに届くまで中身を読めないので、届いてから一覧に入れる
+    listDocs = new Map(snap.docs.filter((d) => !member || !d.metadata.hasPendingWrites || listDocs.has(d.id)).map((d) => [d.id, d.data()]));
     listsErr = "";
     // 端末に残っていた古い一覧だけのときは、見ているリストが消えたとはまだ決めない
     if (!snap.metadata.fromCache) listsReady = true;
     listsChanged();
   }, (e) => { listsErr = (e && e.code) || "error"; listsReady = true; listDocs = new Map(); listsChanged(); });
-
-  openList(lsGet(listKey()) || MAIN_LIST, true);
-  if (isNew) setTimeout(() => { notice(`リストを作りました。<button type="button" id="goInvite">家族を招待する</button>`); const b = $("goInvite"); if (b) b.onclick = () => openSettings("share"); }, 600);
 }
-
-/* ---------- 複数のリスト ---------- */
 const listKey = () => "family-shopping-list:" + household.id;   // この端末で最後に見たリスト
 const listBaseFor = (lid) => (lid === MAIN_LIST ? hhDoc : doc(hhDoc, "lists", lid));
-const listName = (lid) => { const d = listDocs.get(lid); return (d && d.name) || (lid === MAIN_LIST ? MAIN_NAME : "名前のないリスト"); };
-// 表示するリスト（削除の印が付いたものは出さない）。main は lists/main が無くても必ずある
+const listName = (lid) => { const d = listDocs.get(lid); return (d && d.name) || (lid === MAIN_LIST ? MAIN_NAME : lid ? "名前のないリスト" : "リスト"); };
+// 表示するリスト（削除の印が付いたものは出さない）。main は、家族（member）のほかは lists/main が無くても必ずある
 function visibleLists() {
   const out = [];
-  if (!(listDocs.get(MAIN_LIST) || {}).deleted) out.push({ id: MAIN_LIST, order: (listDocs.get(MAIN_LIST) || {}).order ?? 0 });
+  const member = role === "member";
+  if ((!member || listDocs.has(MAIN_LIST)) && !(listDocs.get(MAIN_LIST) || {}).deleted) out.push({ id: MAIN_LIST, order: (listDocs.get(MAIN_LIST) || {}).order ?? 0 });
   for (const [id, d] of listDocs) if (id !== MAIN_LIST && !d.deleted && d.name) out.push({ id, order: d.order ?? 1e9, ms: d.createdMs || 0 });
   out.sort((a, b) => a.order - b.order || (a.ms || 0) - (b.ms || 0));
-  if (!out.length) out.push({ id: MAIN_LIST, order: 0 });   // すべて消えていたら最初のリストを出す
+  if (!out.length && !member) out.push({ id: MAIN_LIST, order: 0 });   // すべて消えていたら最初のリストを出す
   return out.map((l) => ({ ...l, name: listName(l.id) }));
 }
 
 // リストを切りかえる: 今のリストの見張りをやめ、新しいリストの在庫・買い出し・履歴を読み込む
 function openList(lid, first) {
-  if (itemsUnsub) itemsUnsub();
-  if (shopUnsub) shopUnsub();
-  if (purchasesUnsub) { purchasesUnsub(); purchasesUnsub = null; }
-  clearTimeout(loadTimer);
-  if (reorderMode) $("reorderBtn").click();
+  stopList();
+  setChrome("app");
   curListId = lid; lsSet(listKey(), lid);
   listBase = listBaseFor(lid);
   itemsCol = collection(listBase, "items");
   shopCol = collection(listBase, "shopping");
-  items = []; shopping = []; purchases = []; shopErr = ""; loaded = false;
   filterTag = "all"; query = ""; $("q").value = ""; $("qclear").hidden = true;
-  $("editBack").hidden = true; editing = null; $("histBack").hidden = true;
   if (!first) notice("");
   paintListName();
   render();
@@ -1838,7 +2280,7 @@ function openList(lid, first) {
     clearTimeout(loadTimer);
     loaded = true;
     notice(lid !== MAIN_LIST && e && e.code === "permission-denied"
-      ? "このリストを読み込めませんでした。Firebase の「ルール」に lists の行が入っていないようです（README の「リストを増やす機能のためのルール」）。"
+      ? "このリストを読み込めませんでした。Firebase の「ルール」が古いか、使えるリストから外された可能性があります（ホストの方は README の「ホストとアクセス権」を見てください）。"
       : "リストを読み込めませんでした。招待リンクが正しいか確認してください。");
     render();
   });
@@ -1854,25 +2296,36 @@ function watchShopCounts() {
     countUnsubs.set(id, onSnapshot(collection(listBaseFor(id), "shopping"), (snap) => {
       shopCounts.set(id, snap.docs.filter((d) => { const x = d.data(); return x.name && !x.checked; }).length);
       paintListName();
-    }, () => {}));
+    }, () => countUnsubs.delete(id)));
   }
+}
+
+// 承認されたけれど、使えるリストが1つもないとき
+function showNoLists() {
+  stopList(); curListId = null; notice("");
+  setChrome("nolists");
+  $("list").innerHTML = `<div class="empty"><strong>使えるリストがまだありません</strong>ホストにリストを選んでもらうか、左上のボタンから自分でリストを作れます。</div>`;
 }
 
 function listsChanged() {
   const vis = visibleLists();
-  // 見ているリストが（家族の誰かに）削除されたら、いちばん上のリストに切りかえる
-  if (listsReady && !vis.some((l) => l.id === curListId)) {
-    const gone = listName(curListId);
+  if (!vis.length) {
+    if (listsReady) showNoLists();
+  } else if (curListId === null) {
+    if (listsReady || listDocs.size) { const last = lsGet(listKey()); openList(vis.some((l) => l.id === last) ? last : vis[0].id, true); }
+  } else if (listsReady && !vis.some((l) => l.id === curListId)) {
+    // 見ているリストが削除されたか、使えなくなったら、いちばん上のリストに切りかえる
     openList(vis[0].id);
-    toast(`「${gone}」は削除されたので、「${vis[0].name}」を表示しています`);
+    toast(`見ていたリストは削除されたか、使えなくなったので、「${vis[0].name}」を表示しています`);
   }
+  renderAccess();
   if (!listsErr) watchShopCounts();
   paintListName();
   if (drawerOpen()) renderDrawer();
 }
 
 function paintListName() {
-  if (!household) return;
+  if (!household || !appStarted) return;
   const name = listName(curListId);
   $("curName").innerHTML = `<span>${esc(name)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
   $("curName").setAttribute("aria-label", `今のリスト: ${name}（押すとリストの一覧が開きます）`);
@@ -1883,7 +2336,7 @@ function paintListName() {
 }
 
 /* ---------- リストの一覧（左から出る画面） ---------- */
-let listEdit = false, listRenaming = null, listDelArmed = null;
+let listEdit = false, listRenaming = null, listDelArmed = null, lockArmed = null;
 const ICON_LISTBOX = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 10.5h10.3L20 7.5H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>`;
 const drawerOpen = () => $("drawer").classList.contains("open");
 
@@ -1900,16 +2353,18 @@ function renderDrawer() {
     }
     const n = shopCounts.get(l.id) || 0, st = stockCounts.get(l.id);
     const info = [st != null ? `在庫 ${st}品` : "", n ? `買うもの ${n}品` : ""].filter(Boolean).join("・") || " ";
+    const locked = !!(listDocs.get(l.id) || {}).locked;
     const acts = listEdit ? `<div class="lact">
         <button type="button" class="mv" data-lup="${i}" ${i === 0 ? "disabled" : ""} aria-label="${esc(l.name)}を上へ">${ICON_UP}</button>
         <button type="button" class="mv" data-ldown="${i}" ${i === vis.length - 1 ? "disabled" : ""} aria-label="${esc(l.name)}を下へ">${ICON_DOWN}</button>
         <button type="button" data-lren="${esc(l.id)}">名前</button>
-        <button type="button" class="ldel${listDelArmed === l.id ? " armed" : ""}" data-ldel="${esc(l.id)}">${listDelArmed === l.id ? "本当に削除" : "削除"}</button>
+        ${role === "host" ? `<button type="button" data-llock="${esc(l.id)}" class="${lockArmed === l.id ? "armed" : ""}">${lockArmed === l.id ? "本当に外す" : locked ? "ロック解除" : "ロック"}</button>` : ""}
+        <button type="button" ${locked ? 'aria-disabled="true"' : ""} class="ldel${listDelArmed === l.id ? " armed" : ""}" data-ldel="${esc(l.id)}">${listDelArmed === l.id ? "本当に削除" : "削除"}</button>
       </div>` : "";
     return `<div class="litem${l.id === curListId ? " cur" : ""}${listEdit ? " editing" : ""}">
       <button type="button" class="lpick" data-lpick="${esc(l.id)}" ${l.id === curListId ? 'aria-current="true"' : ""}>
         <span class="ic">${ICON_LISTBOX}</span>
-        <span class="tx"><strong>${esc(l.name)}</strong><small>${info}</small></span>
+        <span class="tx"><strong>${esc(l.name)}${locked ? ICON_LOCK : ""}</strong><small>${info}</small></span>
         ${!listEdit && n ? `<span class="tbadge" aria-label="買うもの${n}品">${n}</span>` : ""}
       </button>${acts}</div>`;
   }).join("");
@@ -1918,7 +2373,7 @@ function renderDrawer() {
 }
 
 function openDrawer() {
-  listEdit = false; listRenaming = null; listDelArmed = null;
+  listEdit = false; listRenaming = null; listDelArmed = null; lockArmed = null;
   $("addListBox").hidden = true; $("addListBtn").hidden = false;
   renderDrawer();
   $("drawer").classList.add("open"); $("drawerBack").classList.add("open");
@@ -1938,7 +2393,7 @@ function closeDrawer() {
   $("drawer").setAttribute("aria-hidden", "true");
   $("listsBtn").focus({ preventScroll: true });
 }
-const rulesMsg = "リストを増やすには、Firebase の「ルール」に lists の行を入れて「公開」してください（README の「リストを増やす機能のためのルール」）。";
+const rulesMsg = "保存できませんでした。Firebase の「ルール」が古いか、この操作が許可されていません（ホストの方は README の「ホストとアクセス権」を見てください）。";
 const listSaveErr = (e) => {
   if (e && e.code === "permission-denied") { closeDrawer(); notice(rulesMsg); }
   else toast("保存できませんでした。電波を確認してください");
@@ -1950,7 +2405,7 @@ $("drawerBack").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawerOpen()) closeDrawer(); });
 $("listEditBtn").addEventListener("click", () => {
   if (!listEdit && listsErr === "permission-denied") { closeDrawer(); notice(rulesMsg); return; }
-  listEdit = !listEdit; listRenaming = null; listDelArmed = null; renderDrawer();
+  listEdit = !listEdit; listRenaming = null; listDelArmed = null; lockArmed = null; renderDrawer();
 });
 
 $("dbody").addEventListener("click", (e) => {
@@ -1971,17 +2426,30 @@ $("dbody").addEventListener("click", (e) => {
     b.commit().catch(listSaveErr);
     return;
   }
+  if (t.dataset.llock) {
+    const lid = t.dataset.llock, on = !(listDocs.get(lid) || {}).locked;
+    listDelArmed = null;
+    if (!on && lockArmed !== lid) { lockArmed = lid; renderDrawer(); return; }   // 外すときは2回押し
+    lockArmed = null;
+    setDoc(doc(hhDoc, "lists", lid), { locked: on }, { merge: true }).catch(listSaveErr);
+    logChange(on ? "リストをロックした" : "リストのロックを外した", lid);
+    toast(on ? `「${listName(lid)}」をロックしました。ロックを外すまで削除できません` : `「${listName(lid)}」のロックを外しました`);
+    return;
+  }
   if (t.dataset.lren) { listRenaming = t.dataset.lren; listDelArmed = null; renderDrawer(); return; }
   if (t.dataset.ldel) {
     const lid = t.dataset.ldel, vis = visibleLists();
+    lockArmed = null;
+    if ((listDocs.get(lid) || {}).locked) { toast(role === "host" ? "ロック中は削除できません。先に「ロック解除」を押してください" : "ロック中は削除できません。ロックを外せるのはホストだけです"); renderDrawer(); return; }
     if (vis.length === 1) { toast("リストが1つだけのときは削除できません"); return; }
     if (listDelArmed !== lid) { listDelArmed = lid; renderDrawer(); return; }   // 1回目は「本当に削除」に変わるだけ
     listDelArmed = null;
     const name = listName(lid);
     // 中身はすぐには消さず「削除の印」を付けるだけ。数秒間は「元に戻す」で戻せる
     setDoc(doc(hhDoc, "lists", lid), { deleted: true, deletedAt: serverTimestamp(), ...(lid === MAIN_LIST && !listDocs.has(MAIN_LIST) ? { name: MAIN_NAME, order: 0 } : {}) }, { merge: true }).catch(listSaveErr);
+    logChange(`リスト「${name}」を削除`, lid);
     if (lid === curListId) { const next = vis.find((l) => l.id !== lid); openList(next.id); }
-    toast(`「${name}」を削除しました`, { label: "元に戻す", run: () => setDoc(doc(hhDoc, "lists", lid), { deleted: false }, { merge: true }).catch(() => toast("元に戻せませんでした")) });
+    toast(`「${name}」を削除しました`, { label: "元に戻す", run: () => { setDoc(doc(hhDoc, "lists", lid), { deleted: false }, { merge: true }).catch(() => toast("元に戻せませんでした")); logChange(`削除したリスト「${name}」を元に戻した`, lid); } });
   }
 });
 $("dbody").addEventListener("submit", (e) => {
@@ -1992,6 +2460,7 @@ $("dbody").addEventListener("submit", (e) => {
   listRenaming = null;
   f.querySelector("input").blur();
   if (name && name !== listName(lid)) {
+    logChange(`リストの名前を「${listName(lid)}」→「${name}」に変更`, lid);
     listDocs.set(lid, { ...(listDocs.get(lid) || {}), name });
     setDoc(doc(hhDoc, "lists", lid), { name }, { merge: true }).catch(listSaveErr);
     paintListName();
@@ -2002,18 +2471,24 @@ $("addListBtn").addEventListener("click", () => {
   if (listsErr === "permission-denied") { closeDrawer(); notice(rulesMsg); return; }
   $("addListBtn").hidden = true; $("addListBox").hidden = false; $("addListName").value = ""; $("addListName").focus();
 });
-$("addListBox").addEventListener("submit", (e) => {
+$("addListBox").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = $("addListName").value.trim();
   if (!name) { $("addListName").focus(); return; }
   const vis = visibleLists();
   if (vis.some((l) => l.name === name)) { toast("同じ名前のリストがあります"); return; }
   const ref = doc(collection(hhDoc, "lists"));
-  const order = Math.max(...vis.map((l) => (Number.isFinite(l.order) && l.order < 1e9 ? l.order : 0))) + 1;
-  const data = { name, order, createdAt: serverTimestamp(), createdMs: Date.now(), by: myName() || null };
-  listDocs.set(ref.id, data);   // 保存の知らせを待たずに、すぐ切りかえる
-  setDoc(ref, data).catch(listSaveErr);
+  const order = Math.max(-1, ...vis.map((l) => (Number.isFinite(l.order) && l.order < 1e9 ? l.order : 0))) + 1;
+  const data = { name, order, createdAt: serverTimestamp(), createdMs: Date.now(), by: myName() || null,
+    creatorUid: myUid, access: role === "member" ? [myUid] : [] };   // 家族が作ったリストは、作った人がそのまま使える
   $("addListName").blur();
+  if (role === "member") {
+    // 家族は、リストがサーバーに届いてからでないと中を開けない（firestore.rules）
+    $("addListBox").hidden = true;
+    try { await setDoc(ref, data); } catch (err) { $("addListBtn").hidden = false; listSaveErr(err); return; }
+  } else setDoc(ref, data).catch(listSaveErr);
+  listDocs.set(ref.id, data);   // 保存の知らせを待たずに、すぐ切りかえる
+  logChange(`リスト「${name}」を作成`, ref.id);
   $("addListBox").hidden = true; $("addListBtn").hidden = false;
   closeDrawer();
   openList(ref.id); scrollTo(0, 0);
@@ -2027,7 +2502,7 @@ $("addListBox").addEventListener("submit", (e) => {
   }
   const app = initializeApp(FIREBASE_CONFIG);
   fs = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
-  try { await signInAnonymously(getAuth(app)); }
+  try { myUid = (await signInAnonymously(getAuth(app))).user.uid; }
   catch (e) {
     $("list").innerHTML = `<div class="empty"><strong>接続できませんでした</strong>電波を確認して開き直してください。続く場合は Firebase の「匿名ログイン」が有効か確認してください。</div>`;
     return;

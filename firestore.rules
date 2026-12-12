@@ -1,32 +1,131 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 家族ごとのリスト。招待リンクに入っている長いID（households/{hid}）を知っている人だけが読み書きできる。
-    // households の一覧を取ること（list）は誰にも許さない。
+    // 家族ごとのデータ。households の一覧を取ること（list）は誰にも許さない。
+    // ホスト: hostUids に入っているスマホ。すべてのリストを使え、メンバーとアクセス権を管理する。
+    // メンバー: ホストが承認した（members/{uid}.status == 'ok'）スマホ。lists/{lid}.access に入っているリストだけを使える。
+    // ホストがまだ決まっていない間（legacy）は、今までどおり招待リンクの長いIDを知っている人が使える。
     match /households/{hid} {
-      allow get, create, update: if request.auth != null && hid.size() >= 20;
-
-      match /items/{itemId} {
-        allow read, write: if request.auth != null && hid.size() >= 20;
+      function signedIn() {
+        return request.auth != null && hid.size() >= 20;
+      }
+      function root() {
+        return /databases/$(database)/documents/households/$(hid);
+      }
+      function legacy() {
+        return !('hostUids' in get(root()).data);
+      }
+      function isHost() {
+        return request.auth.uid in get(root()).data.get('hostUids', []);
+      }
+      function isMember() {
+        return exists(/databases/$(database)/documents/households/$(hid)/members/$(request.auth.uid))
+          && get(/databases/$(database)/documents/households/$(hid)/members/$(request.auth.uid)).data.status == 'ok';
+      }
+      // そのリストの中身（在庫・買い出し・履歴・記録）を使ってよいか
+      function canUse(lid) {
+        return signedIn() && (legacy() || isHost() || (isMember()
+          && request.auth.uid in get(/databases/$(database)/documents/households/$(hid)/lists/$(lid)).data.access));
+      }
+      // 変更の記録は、自分の分を足すことだけできる（書きかえ・削除はホストもできない）
+      function isMyLog() {
+        return request.resource.data.uid == request.auth.uid;
+      }
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
       }
 
-      // 買い物の履歴（レシート1枚分ずつ）
-      match /purchases/{purchaseId} {
-        allow read, write: if request.auth != null && hid.size() >= 20;
+      allow get: if signedIn() && (resource == null || legacy() || isHost() || isMember());
+      allow create: if signedIn()
+        && (!('hostUids' in request.resource.data) || request.resource.data.hostUids == [request.auth.uid]);
+      allow update: if signedIn() && (
+        // ホストが決まる前: 今までどおり使える。最初にホストになれるのは自分だけ
+        (legacy() && (!('hostUids' in request.resource.data) || request.resource.data.hostUids == [request.auth.uid]))
+        // ホスト: 最後の1台になるまで外せる（ホストが0人にはならない）
+        || (isHost() && request.resource.data.hostUids.size() > 0)
+        // メンバー: レシート読み取りのキーと、タグの順番だけ
+        || (isMember() && changed().hasOnly(['geminiKey', 'geminiModel', 'tagOrder', 'updatedAt']))
+        // 引き継ぎコードを持っている人: 自分をホストに足すことだけ
+        || (changed().hasOnly(['hostUids', 'hostNames'])
+          && request.auth.uid in request.resource.data.hostUids
+          && request.resource.data.hostUids.hasAll(resource.data.hostUids)
+          && request.resource.data.hostUids.size() == resource.data.hostUids.size() + 1
+          && exists(/databases/$(database)/documents/households/$(hid)/hostKeys/$(get(/databases/$(database)/documents/households/$(hid)/hostClaims/$(request.auth.uid)).data.code)))
+      );
+
+      // 最初のリスト（main）の在庫・買い物の履歴・買い出しリスト・変更の記録
+      match /items/{id} {
+        allow read, write: if canUse('main');
+      }
+      match /purchases/{id} {
+        allow read, write: if canUse('main');
+      }
+      match /shopping/{id} {
+        allow read, write: if canUse('main');
+      }
+      match /logs/{id} {
+        allow read: if canUse('main');
+        allow create: if canUse('main') && isMyLog();
       }
 
-      // 買い出しリスト（これから買う物）
-      match /shopping/{shopId} {
-        allow read, write: if request.auth != null && hid.size() >= 20;
+      // 参加の申請とメンバー。承認できるのはホストだけ
+      match /members/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || isHost());
+        allow list: if signedIn() && isHost();
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.status == 'pending';
+        allow update: if signedIn() && (isHost()
+          || (request.auth.uid == uid && changed().hasOnly(['name'])));
+        allow delete: if signedIn() && (request.auth.uid == uid || isHost());
       }
 
-      // 2つ目からのリスト（名前・順番・削除の印・タグの順番）。最初のリストの名前などは lists/main に入る
-      match /lists/{listId} {
-        allow read, write: if request.auth != null && hid.size() >= 20;
+      // ホストの引き継ぎコード。見られるのはホストだけで、使うときは hostClaims に自分の分を書く
+      match /hostKeys/{code} {
+        allow read, create, delete: if signedIn() && isHost();
+      }
+      match /hostClaims/{uid} {
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/households/$(hid)/hostKeys/$(request.resource.data.code));
+        allow delete: if signedIn() && (request.auth.uid == uid || isHost());
+      }
 
-        // リストごとの在庫（items）・買い物の履歴（purchases）・買い出しリスト（shopping）
-        match /{sub}/{docId} {
-          allow read, write: if request.auth != null && hid.size() >= 20 && sub in ['items', 'purchases', 'shopping'];
+      // アクセス権・ホスト・キーの変更の記録（読めるのはホストだけ）
+      match /adminlog/{id} {
+        allow read: if signedIn() && isHost();
+        allow create: if signedIn() && (legacy() || isHost() || isMember()) && isMyLog();
+      }
+
+      // リスト（名前・順番・削除の印・ロック・使える人）。最初のリストの分は lists/main に入る
+      match /lists/{lid} {
+        // ロック中のリストには、ホストも削除の印を付けられない（先にロックを外す）
+        function keepsLock() {
+          return !(resource.data.get('locked', false) == true
+            && request.resource.data.get('deleted', false) == true);
+        }
+
+        allow read: if signedIn() && (legacy() || isHost()
+          || (isMember() && request.auth.uid in resource.data.access));
+        allow create: if signedIn() && (isHost()
+          || (legacy() && !request.resource.data.get('locked', false))
+          || (isMember() && lid != 'main'
+            && request.resource.data.access == [request.auth.uid]
+            && !request.resource.data.get('locked', false)));
+        allow update: if signedIn() && keepsLock() && (isHost()
+          || (legacy() && !changed().hasAny(['locked', 'access']))
+          || (isMember() && request.auth.uid in resource.data.access
+            && changed().hasOnly(['name', 'order', 'tagOrder', 'deleted', 'deletedAt'])));
+
+        match /items/{id} {
+          allow read, write: if canUse(lid);
+        }
+        match /purchases/{id} {
+          allow read, write: if canUse(lid);
+        }
+        match /shopping/{id} {
+          allow read, write: if canUse(lid);
+        }
+        match /logs/{id} {
+          allow read: if canUse(lid);
+          allow create: if canUse(lid) && isMyLog();
         }
       }
     }
