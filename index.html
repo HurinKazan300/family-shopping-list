@@ -171,6 +171,9 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
 .addlist svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .dfoot .hint { margin: 0; color: var(--muted); font-size: .78rem; }
 /* ロック・変更の記録・アクセス権 */
+.reqbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; margin: 8px 0; padding: 10px 14px; border: 1px solid var(--danger); border-radius: var(--r); background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.reqbar[hidden] { display: none; }
+.reqbar b { flex: none; color: var(--danger); }
 .brand .iconbtn { position: relative; }
 .lockic { width: 15px; height: 15px; margin-left: 5px; vertical-align: -2px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .menurow .lockic { width: 15px; height: 15px; }
@@ -378,6 +381,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
       </div>
     </div>
   </div>
+  <button class="reqbar" type="button" id="reqBar" hidden><span id="reqText"></span><b>確認する</b></button>
   <p class="notice" id="notice" hidden></p>
   <main class="list" id="list">
     <div class="empty"><strong>読み込んでいます</strong>少しお待ちください。</div>
@@ -1845,6 +1849,18 @@ function showWelcome() {
   };
 }
 
+// 読み込みが止まったままのときは、1回だけ自動でページを読み直す（何度もくり返さないように、1分に1回まで）
+const RELOAD_KEY = "family-shopping-reload";
+function reloadOnce() {
+  if (!navigator.onLine || document.hidden) return false;
+  try {
+    if (Date.now() - (Number(sessionStorage.getItem(RELOAD_KEY)) || 0) < 60000) return false;
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  } catch (e) { return false; }
+  location.reload();
+  return true;
+}
+
 // 家族のデータを開く。まず「自分がホストか・承認された家族か」を確かめ、使えるときだけリストを読み込む
 async function openHousehold(id, isNew) {
   household = { id, geminiKey: "" };
@@ -1853,7 +1869,7 @@ async function openHousehold(id, isNew) {
   myMemberDoc = doc(hhDoc, "members", myUid);
   setChrome("off");
   $("list").innerHTML = LOADING;
-  roleTimer = setTimeout(() => notice("つながりません。電波のよい場所で開き直してください。"), 12000);
+  roleTimer = setTimeout(() => { if (isNew || !reloadOnce()) notice("つながりません。電波のよい場所で開き直してください。"); }, 8000);
   if (isNew) {
     // 新しく作った人がホストになる
     try { await setDoc(hhDoc, { createdAt: serverTimestamp(), hostUids: [myUid], hostNames: { [myUid]: myName() || "ホスト" } }, { merge: true }); }
@@ -2017,7 +2033,9 @@ function paintRole() {
   $("accMenu").hidden = role !== "host";
   $("claimMenu").hidden = role !== "legacy";
   $("accMenuState").textContent = pend ? `参加の申請が${pend}件あります` : "誰がどのリストを使えるかを決める（ホストだけに表示）";
-  $("setPip").hidden = !(role === "host" && pend);
+  $("setPip").hidden = $("reqBar").hidden = !(role === "host" && pend);
+  const names = members.filter((m) => m.status !== "ok").map((m) => `「${m.name || "名前なし"}」`);
+  $("reqText").textContent = `${names.slice(0, 2).join("")}${pend > 2 ? `ほか${pend - 2}人` : ""}から参加の申請が届いています`;
   $("claimState").textContent = rulesOld ? "先に Firebase のルールの更新が必要です（README の「ホストとアクセス権」）"
     : claimArmed ? "もう一度押すと、このスマホがホストになります。家族は参加の申請と、あなたの承認が必要になります"
     : "家族の参加と、使えるリストを管理する人になる";
@@ -2117,7 +2135,7 @@ $("logBack").addEventListener("click", (e) => { if (e.target === $("logBack")) $
 
 /* ---------- メンバーとアクセス権（ホストだけ） ---------- */
 // 使える人は lists/{lid}.access（スマホごとのIDの配列）に入れる。ホストはすべてのリストを使える
-let members = [], membersUnsub = null, accEdit = null, accArmed = null, hostCode = "";
+let members = [], membersLive = false, membersUnsub = null, accEdit = null, accArmed = null, hostCode = "";
 const hm = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
 const hostNameOf = (uid) => ((hhData && hhData.hostNames) || {})[uid];
 // 記録の名前は書いた人の自己申告なので、ホストの画面では登録された名前を優先する
@@ -2126,14 +2144,19 @@ const accessOf = (lid) => { const d = listDocs.get(lid); return d && isArr(d.acc
 function watchMembers() {
   if (membersUnsub) return;
   let known = null;
-  membersUnsub = onSnapshot(collection(hhDoc, "members"), (snap) => {
+  membersUnsub = onSnapshot(collection(hhDoc, "members"), SERVER_TOO, (snap) => {
+    membersLive = !snap.metadata.fromCache;
     members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     const pend = members.filter((m) => m.status !== "ok");
     const fresh = pend.find((m) => !known || !known.has(m.id));
     known = new Set(pend.map((m) => m.id));
     if (fresh && $("accBack").hidden) toast(`「${fresh.name}」から参加の申請が届いています`, { label: "見る", run: openAccess });
     paintRole(); renderAccess();
-  }, () => { membersUnsub = null; });
+  }, () => {
+    // 読み込みに失敗したら、申請を見落とさないように少し待ってやり直す
+    membersUnsub = null; membersLive = false; renderAccess();
+    setTimeout(() => { if (role === "host") watchMembers(); }, 5000);
+  });
 }
 function unwatchMembers() { if (membersUnsub) membersUnsub(); membersUnsub = null; members = []; closeAccess(); }
 
@@ -2161,6 +2184,7 @@ function renderAccess(force) {
   };
   const pend = members.filter((m) => m.status !== "ok"), ok = members.filter((m) => m.status === "ok");
   $("accBody").innerHTML =
+    (membersLive ? "" : `<p class="notice">最新の申請を確認しています。この表示が消えないときは、電波を確認して開き直してください。</p>`) +
     (pend.length ? `<h4>参加の申請（${pend.length}件）</h4>${pend.map(card).join("")}` : "") +
     `<h4>メンバー</h4>${ok.map(card).join("") || `<p class="hint">まだいません。設定の「家族と共有」から招待リンクを送ってください。</p>`}
     <h4>リストごとの使える人</h4><div class="menu">${vis.map((l) => `<div class="menurow"><span><strong>${esc(l.name)}${(listDocs.get(l.id) || {}).locked ? ICON_LOCK : ""}</strong><small>${esc(["ホスト", ...ok.filter((m) => accessOf(l.id).includes(m.id)).map((m) => m.name)].join("・"))}</small></span></div>`).join("")}</div>
@@ -2220,6 +2244,7 @@ $("accBody").addEventListener("click", async (e) => {
   renderAccess(true);
 });
 $("accMenu").addEventListener("click", openAccess);
+$("reqBar").addEventListener("click", openAccess);
 $("accClose").addEventListener("click", closeAccess);
 $("accBack").addEventListener("click", (e) => { if (e.target === $("accBack")) closeAccess(); });
 
@@ -2266,7 +2291,7 @@ function openList(lid, first) {
   render();
   $("list").innerHTML = `<div class="empty"><strong>リストを読み込んでいます</strong>家族で共有しているリストに接続しています。</div>`;
 
-  loadTimer = setTimeout(() => { if (!loaded) notice("リストにつながりません。電波のよい場所で開き直してください。"); }, 10000);
+  loadTimer = setTimeout(() => { if (!loaded && !(first && reloadOnce())) notice("リストにつながりません。電波のよい場所で開き直してください。"); }, 10000);
   subscribePurchases();
   shopUnsub = onSnapshot(shopCol, (snap) => {
     shopping = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.name);
@@ -2507,11 +2532,12 @@ $("addListBox").addEventListener("submit", async (e) => {
   }
   const app = initializeApp(FIREBASE_CONFIG);
   fs = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+  const signTimer = setTimeout(() => { if (!reloadOnce()) notice("つながりません。電波のよい場所で開き直してください。"); }, 8000);
   try { myUid = (await signInAnonymously(getAuth(app))).user.uid; }
   catch (e) {
     $("list").innerHTML = `<div class="empty"><strong>接続できませんでした</strong>電波を確認して開き直してください。続く場合は Firebase の「匿名ログイン」が有効か確認してください。</div>`;
     return;
-  }
+  } finally { clearTimeout(signTimer); }
   const fromHash = (location.hash.match(/^#h=([A-Za-z0-9]{20,})$/) || [])[1];
   const id = fromHash || lsGet(HH_KEY);
   if (fromHash) lsSet(HH_KEY, fromHash);
