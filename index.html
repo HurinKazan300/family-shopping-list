@@ -68,8 +68,6 @@ button { cursor: pointer; }
 .brand h1 { flex: 1; min-width: 0; margin: 0; font-family: var(--f-display); font-weight: 500; font-size: clamp(1.15rem, 5.4vw, 1.45rem); letter-spacing: .02em; line-height: 1.25; padding-block: 6px; }
 .brand .side { flex: none; display: flex; align-items: center; gap: 5px; }
 .subbar { display: grid; gap: 6px; padding-top: 4px; }
-.infoline { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; }
-.sum { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .dock.reordering .inner { grid-template-columns: 1fr; }
 .iconbtn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
 .iconbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -334,6 +332,79 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
 .donehead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
 
 .toastact { border: 0; background: none; color: var(--accent-soft); font-weight: 700; text-decoration: underline; padding: 4px 0; white-space: nowrap; }
+
+/* ---- コンパクト表示: 小さなスマホでも一画面に多く入るように、上の基本の形から余白だけを詰める ---- */
+body { line-height: 1.35; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+.top { padding-block: 5px 3px; gap: 5px; }
+.tabs button { height: 30px; }
+.tagbar { gap: 6px; padding-bottom: 2px; }
+.chip { height: 26px; padding: 0 9px; font-size: .8rem; }
+/* リスト名とボタンを1段に並べ、検索欄は虫めがねを押したときだけ出す */
+.subbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-top: 2px; }
+.curname { flex: 1 1 0; min-width: 0; padding: 0; font-size: 1rem; }
+.listtools { gap: 6px; }
+.minibtn { height: 28px; padding: 0 11px; font-size: .8rem; }
+.search { display: none; }
+.subbar.find .search { display: block; order: 9; width: 100%; }
+.search input { height: 38px; }
+.iconbtn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.list { gap: 3px; padding-top: 1px; }
+.ghead { margin-bottom: 1px; }
+.gtoggle { padding: 4px 2px; font-size: .76rem; letter-spacing: .04em; }
+.group.closed .ghead { padding: 3px 10px; }
+.group.closed .gtoggle { padding-block: 7px; }
+.donehead { margin: 4px 0 3px; }
+.rows { border-radius: 10px; }
+/* 1品を1行に収める。押す所は行の高さいっぱいを使う */
+.row { min-height: 38px; padding: 0 2px 0 10px; gap: 4px; }
+.row .name { align-self: stretch; display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: .97rem; line-height: 1.2; }
+.row .name > span { flex: 0 1 auto; min-width: 0; }
+.row .name .brand, .row .name small, .srow .sname small { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .7rem; line-height: 1.2; }
+.row .name.static { display: block; align-self: center; padding: 4px 0; }
+.mover button { width: 40px; height: 36px; border-radius: 10px; }
+.row .stepper { gap: 0; }
+.row .stepper button { width: 36px; height: 37px; border: 0; background: none; color: var(--accent); font-size: 1.2rem; }
+.row .stepper button:active { background: var(--accent-soft); }
+.row .qty { min-width: 1.5em; font-size: 1rem; }
+.row .cart { width: 36px; height: 37px; }
+.shopsum { align-items: center; padding: 3px 12px; }
+.shopsum b { font-size: 1.1rem; }
+.shopsum small { display: inline; margin-left: 6px; }
+.srow { padding-left: 2px; }
+.srow .check { align-self: stretch; min-height: 37px; padding: 0 0 0 8px; gap: 10px; }
+.srow .box { width: 23px; height: 23px; }
+.srow .box svg { width: 15px; height: 15px; }
+.srow .sname { flex: 1; display: flex; align-items: center; gap: 6px; font-size: .97rem; line-height: 1.2; }
+.srow .stepper button { width: 32px; }
+.srow .del { width: 28px; height: 37px; }
+.srow .del svg { width: 17px; height: 17px; }
+.srow .unit { padding-right: 6px; }
+.dock { padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px)); padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+.dock .inner { gap: 8px; }
+.btn { min-height: 44px; border-radius: 13px; }
+.dock .btn { min-height: 40px; padding: 0 8px; gap: 6px; white-space: nowrap; }
+.dock .btn svg { width: 20px; height: 20px; }
+.toast { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+.reqbar { min-height: 38px; margin: 5px 0; padding: 4px 12px; font-size: .88rem; }
+.notice { margin-top: 5px; padding: 7px 10px; }
+/* リスト一覧・設定・記録など */
+.dhead { padding: 10px 12px 8px 14px; }
+.lpick { min-height: 48px; padding: 4px 8px; }
+.lpick .ic { width: 30px; height: 30px; }
+.lact button, .lact .mv { height: 36px; }
+.dfoot { gap: 5px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.addlist { min-height: 42px; }
+.sheet { gap: 10px; padding: 12px max(12px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.menurow { padding: 6px 12px; min-height: 46px; }
+.menurow small { line-height: 1.25; }
+.receipt-rec { padding: 8px 12px; margin-bottom: 6px; }
+.logday { margin-top: 8px; }
+.logrow { padding: 5px 0; }
+#accBody { gap: 7px; }
+#accBody h4 { margin-top: 6px; }
+#accBody .btn { min-height: 40px; }
+.acard { gap: 4px; padding: 8px 10px; }
+.checks label { min-height: 38px; }
 </style>
 </head>
 <body>
@@ -351,7 +422,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
         <button type="button" role="tab" data-mode="shop" aria-selected="false">買い出し<span class="tbadge" id="shopBadge" hidden></span></button>
       </div>
       <div class="side">
-        <button class="iconbtn" id="searchBtn" type="button" aria-label="リストを検索" hidden>
+        <button class="iconbtn" id="searchBtn" type="button" aria-label="リストを検索" aria-expanded="false" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </button>
         <button class="iconbtn" id="histBtn" type="button" aria-label="買い物の履歴" hidden>
@@ -365,7 +436,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
     </div>
     <nav class="tagbar" id="tagbar" aria-label="タグで絞り込み" hidden></nav>
   </header>
-  <!-- 検索・合計・すべてしまう・並べ替えは、スクロールすると上に隠れる -->
+  <!-- リスト名・しまう・並べ替え・検索欄は、スクロールすると上に隠れる -->
   <div class="subbar" id="toolbar" hidden>
     <button class="curname" id="curName" type="button"></button>
     <label class="search">
@@ -373,12 +444,9 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
       <input id="q" type="search" placeholder="リストを検索（例: とまと）" autocomplete="off" aria-label="リストを検索">
       <button class="clear" id="qclear" type="button" aria-label="検索をクリア" hidden>×</button>
     </label>
-    <div class="infoline">
-      <span class="sum" id="sum"></span>
-      <div class="listtools">
-        <button class="minibtn" id="foldAll" type="button">すべてしまう</button>
-        <button class="minibtn" id="reorderBtn" type="button" aria-pressed="false">並べ替え</button>
-      </div>
+    <div class="listtools">
+      <button class="minibtn" id="foldAll" type="button">しまう</button>
+      <button class="minibtn" id="reorderBtn" type="button" aria-pressed="false">並べ替え</button>
     </div>
   </div>
   <button class="reqbar" type="button" id="reqBar" hidden><span id="reqText"></span><b>確認する</b></button>
@@ -691,7 +759,6 @@ function render() {
   $("addLabel").textContent = shop ? "品物を足す" : "手で追加";
   $("q").placeholder = shop ? "買い出しリストを検索" : "リストを検索（例: とまと）";
   $("reorderBtn").hidden = shop;
-  $("sum").textContent = !loaded || shop ? "" :`${items.length}項目 ・ ${items.reduce((s, i) => s + qtyOf(i), 0)}個`;
   $("tagbar").innerHTML =
     `<button class="chip" type="button" data-tag="all" aria-pressed="${filterTag === "all"}">すべて <span class="n">${src.length}</span></button>` +
     tags.filter((t) => counts[t]).map((t) =>
@@ -716,7 +783,7 @@ function render() {
   // 検索中やタグで絞り込んでいるときは、しまったタグも開いて見せる
   const canFold = !query && filterTag === "all";
   const allClosed = canFold && shown.every(([t]) => collapsed.has(ckey(t)));
-  $("foldAll").textContent = allClosed ? "すべて開く" : "すべてしまう";
+  $("foldAll").textContent = allClosed ? "開く" : "しまう";
   $("foldAll").hidden = !canFold;
   $("list").innerHTML = (reorderMode ? `<p class="hint">上下の矢印ボタンで順番を入れ替えます。タグの見出しの矢印で、タグごと入れ替わります。並べた順番は家族のスマホにも反映されます。終わったら「完了」を押してください。</p>` : "") +
     shown.map(([t, rows], gi) => {
@@ -742,8 +809,7 @@ function render() {
             <span class="qty" aria-live="polite">${q}</span>
             <button type="button" data-act="inc" aria-label="${esc(it.name)}を1つ増やす">＋</button>
           </div>
-          <button class="cart${onShop(it.name) ? " on" : ""}" type="button" data-act="cart" aria-pressed="${!!onShop(it.name)}" aria-label="${esc(it.name)}を買い出しリストに${onShop(it.name) ? "入れています（押すと外す）" : "入れる"}">${ICON_CART}</button>
-          <button class="del" type="button" data-act="del" aria-label="${esc(it.name)}を削除">${ICON_TRASH}</button></div>`;
+          <button class="cart${onShop(it.name) ? " on" : ""}" type="button" data-act="cart" aria-pressed="${!!onShop(it.name)}" aria-label="${esc(it.name)}を買い出しリストに${onShop(it.name) ? "入れています（押すと外す）" : "入れる"}">${ICON_CART}</button></div>`;   // 削除は、名前を押して開く編集画面から
       }).join("") + `</div></section>`;
   }).join("");
 }
@@ -768,7 +834,7 @@ function renderShop(tags) {
   // 合計の目安は、前回の値段が分かる品だけで計算する
   let est = 0, unknown = 0;
   for (const s of open) { const u = lastUnit(s.name); if (u == null) unknown++; else est += u * Math.max(1, Number(s.qty) || 1); }
-  const sum = `<div class="shopsum"><span>残り <b>${open.length}</b> / ${shopping.length}品</span><span>合計の目安 <b>${yen(est)}</b>${unknown ? `<small>前回の値段が分からない${unknown}品は入っていません</small>` : ""}</span></div>`;
+  const sum = `<div class="shopsum"><span>残り <b>${open.length}</b> / ${shopping.length}品</span><span>合計の目安 <b>${yen(est)}</b>${unknown ? `<small>＋値段不明${unknown}品</small>` : ""}</span></div>`;
 
   const visOpen = open.filter(vis), visDone = done.filter(vis);
   if (!visOpen.length && !visDone.length) {
@@ -777,7 +843,8 @@ function renderShop(tags) {
   }
   const row = (s) => {
     const u = lastUnit(s.name), q = Math.max(1, Number(s.qty) || 1);
-    const meta = [u != null ? `前回${yen(u)}` : "", s.auto ? "在庫が減って自動追加" : s.by ? `${s.by}が追加` : ""].filter(Boolean).join("・");
+    // 補足は「前回の値段・足した人」。在庫が減って自動で入った物は「自動」
+    const meta = [u != null ? yen(u) : "", s.auto ? "自動" : s.by || ""].filter(Boolean).join("・");
     return `<div class="row srow${s.checked ? " done" : ""}" data-sid="${esc(s.id)}">
       <button class="check" type="button" data-act="check" aria-pressed="${!!s.checked}" aria-label="${esc(s.name)}を${s.checked ? "まだ買っていないにもどす" : "買ったにする"}">
         <span class="box">${ICON_CHECK}</span><span class="sname"><span>${highlight(s.name)}</span>${meta ? `<small>${esc(meta)}</small>` : ""}</span></button>
@@ -793,7 +860,7 @@ function renderShop(tags) {
   const shown = [...groups].filter(([, rows]) => rows.length);
   const canFold = !query && filterTag === "all";
   const allClosed = canFold && shown.length > 0 && shown.every(([t]) => collapsed.has(ckey(t)));
-  $("foldAll").textContent = allClosed ? "すべて開く" : "すべてしまう";
+  $("foldAll").textContent = allClosed ? "開く" : "しまう";
   $("foldAll").hidden = !canFold || !shown.length;
   const byTime = (a, b) => (a.createdMs || 0) - (b.createdMs || 0) || a.name.localeCompare(b.name, "ja");
 
@@ -934,7 +1001,7 @@ function setMode(m) {
   if (m === mode) return;
   mode = m; lsSet(MODE_KEY, m);
   if (reorderMode) $("reorderBtn").click();
-  filterTag = "all"; query = ""; $("q").value = ""; $("qclear").hidden = true;
+  filterTag = "all"; closeSearch();
   render(); scrollTo(0, 0);
 }
 $("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode); });
@@ -1029,7 +1096,6 @@ $("list").addEventListener("click", (e) => {
   if (act === "inc") bump(id, 1);
   else if (act === "dec") bump(id, -1);
   else if (act === "up" || act === "down") moveItem(id, act === "up" ? -1 : 1);
-  else if (act === "del") removeItem(items.find((i) => i.id === id));
   else if (act === "edit") openEdit(items.find((i) => i.id === id));
 });
 $("foldAll").addEventListener("click", () => {
@@ -1039,7 +1105,7 @@ $("foldAll").addEventListener("click", () => {
 });
 $("reorderBtn").addEventListener("click", () => {
   reorderMode = !reorderMode;
-  if (reorderMode) { filterTag = "all"; query = ""; $("q").value = ""; $("qclear").hidden = true; }
+  if (reorderMode) { filterTag = "all"; closeSearch(); }
   $("reorderBtn").textContent = reorderMode ? "完了" : "並べ替え";
   $("reorderBtn").setAttribute("aria-pressed", String(reorderMode));
   // 並べ替えボタンはスクロールで隠れるので、下に「並べ替えを終える」を出しておく
@@ -1049,7 +1115,15 @@ $("reorderBtn").addEventListener("click", () => {
 });
 $("reorderDone").addEventListener("click", () => { if (reorderMode) $("reorderBtn").click(); });
 // 虫めがねのボタン: いちばん上にもどって検索欄に入力する
+// 検索欄は、虫めがねを押したときだけ出す。しまうと検索もやめる
+function closeSearch() {
+  query = ""; $("q").value = ""; $("qclear").hidden = true;
+  $("toolbar").classList.remove("find"); $("searchBtn").setAttribute("aria-expanded", "false");
+}
 $("searchBtn").addEventListener("click", () => {
+  if ($("toolbar").classList.contains("find") && scrollY < 40) { closeSearch(); render(); return; }
+  if (reorderMode) $("reorderBtn").click();
+  $("toolbar").classList.add("find"); $("searchBtn").setAttribute("aria-expanded", "true");
   $("q").focus({ preventScroll: true });
   scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
@@ -2035,7 +2109,7 @@ function paintRole() {
   $("accMenuState").textContent = pend ? `参加の申請が${pend}件あります` : "誰がどのリストを使えるかを決める（ホストだけに表示）";
   $("setPip").hidden = $("reqBar").hidden = !(role === "host" && pend);
   const names = members.filter((m) => m.status !== "ok").map((m) => `「${m.name || "名前なし"}」`);
-  $("reqText").textContent = `${names.slice(0, 2).join("")}${pend > 2 ? `ほか${pend - 2}人` : ""}から参加の申請が届いています`;
+  $("reqText").textContent = `${names.slice(0, 2).join("")}${pend > 2 ? `ほか${pend - 2}人` : ""}から参加の申請があります`;
   $("claimState").textContent = rulesOld ? "先に Firebase のルールの更新が必要です（README の「ホストとアクセス権」）"
     : claimArmed ? "もう一度押すと、このスマホがホストになります。家族は参加の申請と、あなたの承認が必要になります"
     : "家族の参加と、使えるリストを管理する人になる";
@@ -2285,7 +2359,7 @@ function openList(lid, first) {
   listBase = listBaseFor(lid);
   itemsCol = collection(listBase, "items");
   shopCol = collection(listBase, "shopping");
-  filterTag = "all"; query = ""; $("q").value = ""; $("qclear").hidden = true;
+  filterTag = "all"; closeSearch();
   if (!first) notice("");
   paintListName();
   render();
