@@ -1859,7 +1859,9 @@ async function openHousehold(id, isNew) {
     try { await setDoc(hhDoc, { createdAt: serverTimestamp(), hostUids: [myUid], hostNames: { [myUid]: myName() || "ホスト" } }, { merge: true }); }
     catch (e) { clearTimeout(roleTimer); notice("リストを作れませんでした。電波を確認して開き直してください。"); return; }
   }
-  onSnapshot(myMemberDoc, (snap) => {
+  // includeMetadataChanges: 端末の保存分とサーバーの中身が同じ（どちらも「無い」など）でも、サーバーの返事が届いたことを知るため。
+  // これが無いと、2回目に開いたときに返事を待ち続けて、読み込み中のまま止まる
+  onSnapshot(myMemberDoc, SERVER_TOO, (snap) => {
     if (!snap.exists() && snap.metadata.fromCache) return;   // 端末にまだ無いだけかもしれないので、サーバーの返事を待つ
     const was = myMember;
     myMember = snap.exists() ? snap.data() : null;
@@ -1879,12 +1881,12 @@ async function openHousehold(id, isNew) {
 const LOADING = `<div class="empty"><strong>リストを読み込んでいます</strong>家族で共有しているリストに接続しています。</div>`;
 let myUid = "", role = "", hhData = null, hhDenied = false, hhUnsub = null, myMember, myMemberDoc = null;
 let rulesOld = false, appStarted = false, listsUnsub = null, roleTimer = null;
-const isArr = Array.isArray;
+const isArr = Array.isArray, SERVER_TOO = { includeMetadataChanges: true };
 
 function subscribeHh() {
   if (hhUnsub) hhUnsub();
   hhDenied = false; hhData = null;
-  hhUnsub = onSnapshot(hhDoc, (snap) => {
+  hhUnsub = onSnapshot(hhDoc, SERVER_TOO, (snap) => {
     if (!snap.exists() && snap.metadata.fromCache) return;
     const d = snap.data() || {};
     // ホストのスマホが増えたら、引き継ぎコードは使われて無効になっているので、画面からも消す
@@ -1900,7 +1902,10 @@ function subscribeHh() {
 }
 
 function decideRole() {
-  if (claiming || myMember === undefined || (!hhData && !hhDenied)) return;
+  if (claiming || (!hhData && !hhDenied)) return;
+  // ホストや、ホストが決まる前の家族は、申請のデータを待たずに開ける
+  const open = hhData && (!isArr(hhData.hostUids) || hhData.hostUids.includes(myUid));
+  if (myMember === undefined && !open) return;
   clearTimeout(roleTimer);
   let r;
   if (hhData && !isArr(hhData.hostUids)) r = "legacy";
@@ -2224,7 +2229,7 @@ function startLists() {
   if (listsUnsub) listsUnsub();
   listsReady = false; listDocs = new Map();
   const col = collection(hhDoc, "lists"), member = role === "member";
-  listsUnsub = onSnapshot(member ? queryOf(col, where("access", "array-contains", myUid)) : col, (snap) => {
+  listsUnsub = onSnapshot(member ? queryOf(col, where("access", "array-contains", myUid)) : col, SERVER_TOO, (snap) => {
     // 家族が作ったリストは、サーバーに届くまで中身を読めないので、届いてから一覧に入れる
     listDocs = new Map(snap.docs.filter((d) => !member || !d.metadata.hasPendingWrites || listDocs.has(d.id)).map((d) => [d.id, d.data()]));
     listsErr = "";
